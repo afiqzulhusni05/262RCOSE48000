@@ -274,7 +274,12 @@ export interface TeamBooking {
   total_price: number;
   paid_at?: string | null; // set by the demo payment
   guide: TeamGuideSummary;
-  tourist: { id: number; full_name: string; preferred_language: string; mobility_level: string; photo_url?: string | null };
+  tourist: {
+    id: number; full_name: string; preferred_language: string; mobility_level: string; photo_url?: string | null;
+    // what the tourist asked for (from feature/guide-sees-preferences; missing on older servers)
+    languages?: string[]; dietary?: string[]; dietary_notes?: string | null; religious_needs?: string | null; special_requests?: string | null;
+  };
+  attributes?: string[]; budget?: number | null; transport_preference?: string | null; // the trip's wishes for this city
   created_at: string;
 }
 

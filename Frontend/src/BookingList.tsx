@@ -86,19 +86,22 @@ export default function BookingList({ bookings, viewer, onChange }: {
                 {viewer === "admin" && ` · ${guide}`}
                 {madeAt(i18n.language, b.created_at) && <> · <span className="madeat">{t("time.requested", { when: madeAt(i18n.language, b.created_at) })}</span></>}
               </p>
-              <details>
-                <summary>{t("booking.details")}</summary>
+              {/* a guide sees a new request's details straight away, to decide whether to accept */}
+              <details open={viewer === "guide" && b.status === "pending"}>
+                <summary>{t(viewer === "guide" ? "booking.travellerDetails" : "booking.details")}</summary>
                 <dl className="facts">
                   <dt>{t("trip.party")}</dt><dd>{p.party_size}</dd>
                   {b.team
                     ? <><dt>{t("booking.fee")}</dt><dd>₩{b.team.total_price.toLocaleString()}</dd></>
                     : <><dt>{t("trip.budget")}</dt><dd>₩{p.budget_per_day.toLocaleString()}</dd></>}
+                  {b.team?.budget ? <><dt>{t("booking.theirBudget")}</dt><dd>₩{b.team.budget.toLocaleString()}</dd></> : null}
                   <dt>{t("trip.language")}</dt><dd>{list(p.languages, "lang")}</dd>
                   <dt>{t("needs.mobility")}</dt><dd>{(t(`mobility.${p.mobility}`) as unknown as string[])[0]}</dd>
-                  {!b.team && <>
-                    <dt>{t("needs.interests")}</dt><dd>{list(p.interests, "interest")}</dd>
-                    <dt>{t("needs.dietary")}</dt><dd>{list(p.dietary, "diet")}</dd>
-                  </>}
+                  <dt>{t("needs.interests")}</dt><dd>{list(p.interests, "interest")}</dd>
+                  <dt>{t("needs.dietary")}</dt><dd>{list(p.dietary, "diet")}</dd>
+                  {b.team?.transport && b.team.transport !== "no_preference" && <><dt>{t("booking.transportPref")}</dt><dd>{t(`booking.transportKind.${b.team.transport}`)}</dd></>}
+                  {p.religious.length > 0 && <><dt>{t("booking.religious")}</dt><dd>{p.religious.join(", ")}</dd></>}
+                  {p.notes && <><dt>{t("booking.notes")}</dt><dd className="prewrap">{p.notes}</dd></>}
                 </dl>
               </details>
               <div className="rowbtns">

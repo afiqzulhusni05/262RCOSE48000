@@ -378,6 +378,7 @@ const en = {
     panel: { tourist: "Tourist", guide: "Guide", admin: "Admin panel" },
   },
   booking: {
+    travellerDetails: "The traveller's needs and wishes", theirBudget: "Their budget for the guide", transportPref: "Getting around", transportKind: { public: "Public transport", private: "Private car or taxi" }, religious: "Religious needs", notes: "Other requests",
     emptyTourist: "You haven't requested a booking yet. Find a guide and send a request.",
     emptyGuide: "No booking requests yet. They appear here when a traveller chooses you.",
     emptyAdmin: "No bookings have been requested yet.",
@@ -957,6 +958,7 @@ const ko: typeof en = {
     panel: { tourist: "관광객", guide: "가이드", admin: "관리자 패널" },
   },
   booking: {
+    travellerDetails: "여행자의 필요 사항과 요청", theirBudget: "가이드 예산", transportPref: "이동 수단", transportKind: { public: "대중교통", private: "자가용 또는 택시" }, religious: "종교적 필요", notes: "기타 요청",
     emptyTourist: "아직 요청한 예약이 없어요. 가이드를 찾아 요청을 보내 보세요.",
     emptyGuide: "아직 예약 요청이 없어요. 여행자가 나를 선택하면 여기에 표시돼요.",
     emptyAdmin: "아직 요청된 예약이 없어요.",
@@ -1525,6 +1527,7 @@ const ms: DeepPartial<typeof en> = {
     panel: { tourist: "Pelancong", guide: "Pemandu" },
   },
   booking: {
+    travellerDetails: "Keperluan dan permintaan pelancong", theirBudget: "Bajet untuk pemandu", transportPref: "Pengangkutan", transportKind: { public: "Pengangkutan awam", private: "Kereta persendirian atau teksi" }, religious: "Keperluan agama", notes: "Permintaan lain",
     emptyTourist: "Anda belum memohon tempahan. Cari pemandu dan hantar permohonan.",
     emptyGuide: "Belum ada permohonan tempahan. Ia akan muncul di sini apabila pelancong memilih anda.",
     status: { pending: "Menunggu pemandu", accepted: "Diterima", declined: "Ditolak", cancelled: "Dibatalkan", completed: "Selesai" },

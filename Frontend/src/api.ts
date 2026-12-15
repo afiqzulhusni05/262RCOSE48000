@@ -137,8 +137,12 @@ async function toBooking(tok: string, b: team.TeamBooking): Promise<Booking> {
     id: b.id, status, owner_name: b.tourist.full_name, guide_id: b.guide.id, guide_name: b.guide.full_name, guide_name_ko: "", guide_photo: b.guide.photo_url ?? null, owner_photo: b.tourist.photo_url ?? null,
     trip: {
       region: b.region.toLowerCase(), start_date: b.start_date, end_date: b.end_date, party_size: b.group_size,
-      languages: [b.tourist.preferred_language], budget_per_day: Math.round(b.total_price / days(b.start_date, b.end_date)),
-      mobility: team.MOBILITY_FROM_TEAM[b.tourist.mobility_level] ?? "normal", interests: [], dietary: [], religious: [], notes: "",
+      languages: b.tourist.languages?.length ? b.tourist.languages : [b.tourist.preferred_language],
+      budget_per_day: Math.round(b.total_price / days(b.start_date, b.end_date)),
+      mobility: team.MOBILITY_FROM_TEAM[b.tourist.mobility_level] ?? "normal",
+      interests: (b.attributes ?? []).map((a) => a.toLowerCase()), dietary: (b.tourist.dietary ?? []).map((d) => d.toLowerCase()),
+      religious: b.tourist.religious_needs ? [b.tourist.religious_needs] : [],
+      notes: [b.tourist.dietary_notes, b.tourist.special_requests].filter(Boolean).join("\n"),
     },
     score: null, created_at: b.created_at, itinerary_id: itineraryId,
     team: {
@@ -146,6 +150,7 @@ async function toBooking(tok: string, b: team.TeamBooking): Promise<Booking> {
       start_date: b.start_date, end_date: b.end_date,
       hours: b.start_time && b.end_time ? `${b.start_time.slice(0, 5)}–${b.end_time.slice(0, 5)}` : null,
       paid_at: b.paid_at ?? null,
+      budget: b.budget ?? null, transport: b.transport_preference?.toLowerCase() ?? null,
     },
   };
 }

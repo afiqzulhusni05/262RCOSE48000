@@ -233,6 +233,8 @@ export interface Booking {
     status: string; // the team API's own status (REQUESTED … CONFIRMED, COMPLETED), finer than `status`
     hours: string | null; // "10:00–14:00" for a short session
     paid_at: string | null; // when the tourist paid (demo payment)
+    budget?: number | null; // the tourist's guide-fee budget for this city
+    transport?: string | null; // "public" | "private" | "no_preference"
   };
 }
 
