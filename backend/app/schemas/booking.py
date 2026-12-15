@@ -32,6 +32,12 @@ class TouristBrief(BaseModel):
     preferred_language: Language
     mobility_level: MobilityLevel
     photo_url: str | None = None
+    # what the tourist asked for, so the guide can decide whether to accept (the emergency card stays private)
+    languages: list[str] = []
+    dietary: list[str] = []
+    dietary_notes: str | None = None
+    religious_needs: str | None = None
+    special_requests: str | None = None
 
 
 class BookingRead(BaseModel):
@@ -47,6 +53,9 @@ class BookingRead(BaseModel):
     end_time: dt.time | None
     group_size: int
     total_price: int
+    attributes: list[str] = []  # the trip's interests for this city
+    budget: int | None = None  # the tourist's guide-fee budget for the segment
+    transport_preference: str | None = None
     guide: GuideSummary
     tourist: TouristBrief
     paid_at: dt.datetime | None = None
