@@ -155,10 +155,12 @@ export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, 
         )}
       </div>
       <div>
-        {/* Closed, a stop is just its name and description. Opening it shows progress, map links, editing and comments. */}
+        {/* Closed, a stop is just its name (and any warning). Opening it shows the description, progress, map links,
+            editing and comments. */}
         <button type="button" className="stophead" aria-expanded={open} onClick={() => setOpen(!open)}>
-          <strong className="place" title={shownName && shownName !== item.place_name ? item.place_name : undefined}>{shownName || item.place_name}</strong>
-          {item.activity && <span className="what" title={shownActivity ? item.activity : undefined}>{shownActivity ?? item.activity}</span>}
+          <strong className="place" title={shownName && shownName !== item.place_name ? item.place_name : undefined}>
+            {shownName || item.place_name}
+          </strong>
           {late && <span className="warn">{t("sched.overlap", { time: next!.start_time })}</span>}
           {((item.progress !== "upcoming" && !showPicker) || item.comments.length > 0) && (
             <span className="badges">
@@ -170,6 +172,7 @@ export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, 
           )}
         </button>
         {open && (<>
+        {item.activity && <p className="what" title={shownActivity ? item.activity : undefined}>{shownActivity ?? item.activity}</p>}
         <div className="badges">
           {/* the mark and the words carry the state; colour only repeats it. With the status picker open, it says the state already. */}
           {!showPicker && <span className="prog"><span aria-hidden="true">{PROGRESS_MARK[item.progress]}</span> {t(`progress.state.${item.progress}`)}</span>}

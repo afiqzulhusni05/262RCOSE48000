@@ -377,7 +377,7 @@ a.blocklink { display: block; color: inherit; text-decoration: none; border: 2px
 .stophead[aria-expanded="true"] .place::after { content: "▾"; }
 .stophead:hover .place { text-decoration: underline; }
 .stops > li.p-skipped .stophead:hover .place { text-decoration: underline line-through; }
-.stophead .what { color: var(--ink); }
+.stops p.what { margin: .2rem 0 .4rem; color: var(--ink); line-height: 1.5; } /* the description, shown once the stop is opened */
 .stophead .badges { margin-top: .2rem; }
 .stophead[aria-expanded="true"] .badges { display: none; } /* the open stop shows the full badge row instead */
 .stops { gap: .9rem; }
