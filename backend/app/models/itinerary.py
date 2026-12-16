@@ -9,14 +9,20 @@ from app.models.types import pg_enum
 
 
 class Itinerary(Base):
-    """The plan for one booking. The AI writes the first draft, then the
-    tourist and guide edit it and both approve it."""
+    """The plan for one booking, or for one city of a trip planned without a guide (self-guided).
+
+    With a guide (booking_id): the AI writes the first draft, then the tourist and guide edit it and
+    both approve it. Self-guided (segment_id, no booking): the AI writes the draft and the tourist
+    edits it alone; there is no payment, approval or guide check. Exactly one of the two is set."""
 
     __tablename__ = "itineraries"
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    booking_id: Mapped[int] = mapped_column(
-        ForeignKey("bookings.id", ondelete="CASCADE"), unique=True
+    booking_id: Mapped[int | None] = mapped_column(
+        ForeignKey("bookings.id", ondelete="CASCADE"), unique=True, nullable=True
+    )
+    segment_id: Mapped[int | None] = mapped_column(  # self-guided: the trip city it plans
+        ForeignKey("trip_segments.id", ondelete="CASCADE"), unique=True, nullable=True
     )
     needs_accessibility_check: Mapped[bool] = mapped_column(Boolean, default=False)
     approved_by_tourist: Mapped[bool] = mapped_column(Boolean, default=False)

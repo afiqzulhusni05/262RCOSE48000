@@ -87,6 +87,31 @@ def hhmm(value: dt.time | None) -> str | None:
     return value.strftime("%H:%M") if value else None
 
 
+def draft_request(segment, booking, tourist, guide) -> dict:
+    """Everything the AI needs, as plain values. With a booking, its dates, service and times (a booking can
+    cover part of a city) and the guide's languages; self-guided (booking and guide None), the city's dates,
+    service and times and no guide languages (there is no guide; the plan's language is preferred_language)."""
+    span = booking if booking is not None else segment
+    return dict(
+        region=segment.region.value,
+        start_date=span.start_date.isoformat(),
+        end_date=span.end_date.isoformat(),
+        service_type=(booking.service_type if booking is not None else segment.service_type).value,
+        start_time=hhmm(span.start_time),
+        end_time=hhmm(span.end_time),
+        group_size=segment.group_size,
+        transport_preference=segment.transport_preference.value,
+        attributes=list(segment.attributes),
+        budget=segment.budget,
+        preferred_language=tourist.preferred_language.value,
+        mobility_level=tourist.mobility_level.value,
+        dietary=list(tourist.dietary),
+        dietary_notes=tourist.dietary_notes,
+        special_requests=extra_requests(tourist),
+        guide_languages=list(guide.languages) if guide is not None else [],
+    )
+
+
 def fill_with_ai_draft(itinerary_id: int) -> None:
     # Imported here, so parse_stops() can be tested without a database or the AI package
     from sqlalchemy import select
@@ -101,30 +126,15 @@ def fill_with_ai_draft(itinerary_id: int) -> None:
         itinerary = db.get(Itinerary, itinerary_id)
         if itinerary is None:
             return
-        booking = db.get(Booking, itinerary.booking_id)
-        segment = db.get(TripSegment, booking.segment_id)
+        # with a booking, or self-guided (one city of a trip, no booking or guide)
+        booking = db.get(Booking, itinerary.booking_id) if itinerary.booking_id is not None else None
+        segment = db.get(TripSegment, booking.segment_id if booking is not None else itinerary.segment_id)
         tourist = db.get(Tourist, db.get(Trip, segment.trip_id).tourist_id)
-        guide = db.get(Guide, booking.guide_id)
+        guide = db.get(Guide, booking.guide_id) if booking is not None else None
 
         # Everything the AI needs, copied into plain values first
-        request = dict(
-            region=segment.region.value,
-            start_date=booking.start_date.isoformat(),
-            end_date=booking.end_date.isoformat(),
-            service_type=booking.service_type.value,
-            start_time=hhmm(booking.start_time),
-            end_time=hhmm(booking.end_time),
-            group_size=segment.group_size,
-            transport_preference=segment.transport_preference.value,
-            attributes=list(segment.attributes),
-            budget=segment.budget,
-            preferred_language=tourist.preferred_language.value,
-            mobility_level=tourist.mobility_level.value,
-            dietary=list(tourist.dietary),
-            dietary_notes=tourist.dietary_notes,
-            special_requests=extra_requests(tourist),
-            guide_languages=list(guide.languages),
-        )
+        request = draft_request(segment, booking, tourist, guide)
+        start, end = dt.date.fromisoformat(request["start_date"]), dt.date.fromisoformat(request["end_date"])
         # End the read transaction before the slow AI call. Neon closes a connection
         # that sits "idle in transaction" too long, which made the draft fail.
         # (Ported from afiqzulhusni05's PR #6.)
@@ -139,13 +149,14 @@ def fill_with_ai_draft(itinerary_id: int) -> None:
         # The plan may have moved on while the AI was working (cancelled, approved as it was,
         # or given stops by a person or another AI draft). Lock the itinerary row until the
         # commit below, so two drafts finishing together can't both be saved.
-        db.refresh(booking)
+        if booking is not None:
+            db.refresh(booking)
         db.refresh(itinerary, with_for_update=True)
         has_stops = db.scalar(
             select(ItineraryItem.id).where(ItineraryItem.itinerary_id == itinerary.id).limit(1)
         )
         if (
-            booking.status not in PLANNING
+            (booking is not None and booking.status not in PLANNING)
             or itinerary.approved_by_tourist
             or itinerary.approved_by_guide
             or has_stops is not None
@@ -153,7 +164,7 @@ def fill_with_ai_draft(itinerary_id: int) -> None:
             logger.info("Itinerary %s changed while the AI was working; draft not added", itinerary_id)
             return
 
-        items = parse_stops(stops, booking.start_date, booking.end_date)
+        items = parse_stops(stops, start, end)
         for fields in items:
             db.add(
                 ItineraryItem(

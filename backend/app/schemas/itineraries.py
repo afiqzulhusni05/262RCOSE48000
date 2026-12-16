@@ -16,6 +16,12 @@ class ItineraryCreate(BaseModel):
     booking_id: int
 
 
+class SelfGuidedCreate(BaseModel):
+    """Plan one city of the tourist's trip without a guide."""
+
+    segment_id: int
+
+
 class ItemIn(BaseModel):
     """A stop as the tourist or guide enters it. The date must fall inside the booking."""
 
@@ -88,8 +94,10 @@ class CommentRead(BaseModel):
 
 class ItineraryRead(BaseModel):
     id: int
-    booking_id: int
-    booking_status: BookingStatus
+    booking_id: int | None  # None: self-guided
+    booking_status: BookingStatus | None
+    self_guided: bool = False
+    segment_id: int | None = None  # the trip city it plans
     paid_at: dt.datetime | None = None  # the tourist must pay before their approval confirms the trip
     trip_id: int
     region: Region
@@ -97,7 +105,7 @@ class ItineraryRead(BaseModel):
     end_date: dt.date
     group_size: int
     tourist: TouristBrief
-    guide: GuideSummary
+    guide: GuideSummary | None  # None: self-guided
     you_are: Literal["TOURIST", "GUIDE"]
     accessibility_review: bool  # the tourist has mobility needs, so the guide checks the stops
     approved_by_tourist: bool
@@ -109,13 +117,15 @@ class ItineraryRead(BaseModel):
 
 class ItinerarySummary(BaseModel):
     id: int
-    booking_id: int
+    booking_id: int | None  # None: self-guided
+    self_guided: bool = False
+    segment_id: int | None = None  # the trip city it plans
     trip_id: int
     region: Region
     start_date: dt.date
     end_date: dt.date
     tourist_name: str
-    guide_name: str
+    guide_name: str  # "" when self-guided
     stops: int
     approved_by_tourist: bool
     approved_by_guide: bool
