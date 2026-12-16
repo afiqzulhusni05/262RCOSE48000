@@ -80,7 +80,7 @@ const en = {
     notYet: "Planning on your own isn't available yet. Choose a guide for now.",
     yourPlan: "Your own plan.", planNote: "You're planning this city without a guide, so nobody else approves it. Change any stop as you like.",
     accessWarning: "Nobody has checked these stops for step-free access. Read each stop's Access check, and call ahead when you're unsure.",
-    how: "How do you want to travel?", withGuide: "With a local guide", withGuideHint: "We match you with guides who fit your needs, for each city. You pay the guide.", startHint: "No guide: the AI plans each city for you, and you change it as you like. Free.", make: "Make my plan", ownDays: "On your own", noGuide: "no guide", own: "✓ Your own plan", wantGuide: "Want a local guide after all?", findGuide: "Find a guide",
+    how: "How do you want to travel?", withGuide: "With a local guide", make: "Make my plan", ownDays: "On your own", noGuide: "no guide", own: "✓ Your own plan", wantGuide: "Want a local guide after all?", findGuide: "Find a guide",
     kept: "Your own plan for this city is kept.", backToPlan: "Back to my plan",
   },
   teamtrip: {
@@ -683,7 +683,7 @@ const ko: typeof en = {
     notYet: "혼자 계획하기는 아직 사용할 수 없어요. 지금은 가이드를 선택해 주세요.",
     yourPlan: "나의 일정.", planNote: "가이드 없이 이 도시를 계획하고 있어서 따로 승인할 사람이 없어요. 원하는 대로 장소를 바꾸세요.",
     accessWarning: "이 장소들의 단차 없는 접근성은 아무도 확인하지 않았어요. 각 장소의 접근성 확인을 읽고, 확실하지 않으면 미리 전화해 보세요.",
-    how: "어떻게 여행하고 싶으세요?", withGuide: "현지 가이드와 함께", withGuideHint: "도시마다 필요에 맞는 가이드를 찾아드려요. 가이드 비용은 직접 결제해요.", startHint: "가이드 없이 AI가 도시별 일정을 짜고, 원하는 대로 바꿀 수 있어요. 무료예요.", make: "일정 만들기", ownDays: "혼자 여행", noGuide: "가이드 없음", own: "✓ 나의 일정", wantGuide: "현지 가이드가 필요하신가요?", findGuide: "가이드 찾기",
+    how: "어떻게 여행하고 싶으세요?", withGuide: "현지 가이드와 함께", make: "일정 만들기", ownDays: "혼자 여행", noGuide: "가이드 없음", own: "✓ 나의 일정", wantGuide: "현지 가이드가 필요하신가요?", findGuide: "가이드 찾기",
     kept: "이 도시의 나의 일정은 저장되어 있어요.", backToPlan: "내 일정으로 돌아가기",
   },
   teamtrip: {
@@ -1274,7 +1274,7 @@ const ms: DeepPartial<typeof en> = {
     notYet: "Rancang sendiri belum tersedia. Pilih pemandu buat masa ini.",
     yourPlan: "Pelan anda sendiri.", planNote: "Anda merancang bandar ini tanpa pemandu, jadi tiada orang lain perlu meluluskannya. Ubah mana-mana hentian sesuka hati.",
     accessWarning: "Tiada sesiapa telah menyemak hentian ini untuk akses tanpa tangga. Baca Semakan akses setiap hentian, dan telefon dahulu jika tidak pasti.",
-    how: "Bagaimana anda mahu melancong?", withGuide: "Dengan pemandu tempatan", withGuideHint: "Kami padankan anda dengan pemandu yang sesuai untuk setiap bandar. Anda membayar pemandu.", startHint: "Tanpa pemandu: AI merancang setiap bandar untuk anda, dan anda mengubahnya sesuka hati. Percuma.", make: "Buat pelan saya", ownDays: "Sendiri", noGuide: "tanpa pemandu", own: "✓ Pelan sendiri", wantGuide: "Mahu pemandu tempatan juga?", findGuide: "Cari pemandu",
+    how: "Bagaimana anda mahu melancong?", withGuide: "Dengan pemandu tempatan", make: "Buat pelan saya", ownDays: "Sendiri", noGuide: "tanpa pemandu", own: "✓ Pelan sendiri", wantGuide: "Mahu pemandu tempatan juga?", findGuide: "Cari pemandu",
     kept: "Pelan anda sendiri untuk bandar ini disimpan.", backToPlan: "Kembali ke pelan saya",
   },
   teamtrip: {

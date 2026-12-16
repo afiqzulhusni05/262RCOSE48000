@@ -222,10 +222,7 @@ export default function ProfilePage() {
               {[true, false].map((g) => (
                 <label key={String(g)} className={"option" + (withGuide === g ? " picked" : "")}>
                   <input type="radio" name="with-guide" checked={withGuide === g} onChange={() => setWithGuide(g)} />
-                  <span>
-                    <strong>{t(g ? "solo.withGuide" : "solo.title")}</strong>
-                    <small>{t(g ? "solo.withGuideHint" : "solo.startHint")}</small>
-                  </span>
+                  <span><strong>{t(g ? "solo.withGuide" : "solo.title")}</strong></span>
                 </label>
               ))}
             </div>
