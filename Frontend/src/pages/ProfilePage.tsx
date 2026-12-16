@@ -8,6 +8,7 @@ import { GenderPicker } from "../EmergencyCard";
 import MultiSelect from "../MultiSelect";
 import { CITIES } from "../regions";
 import CityPicker from "../CityPicker";
+import DateRangePicker from "../DateRangePicker";
 import { DIETARY, GUIDE_INTERESTS, LANGS, MOBILITY } from "../options";
 import NumberInput from "../NumberInput";
 import type { GenderPreference, TouristProfile, TripLeg } from "../types";
@@ -233,14 +234,9 @@ export default function ProfilePage() {
         {step === 0 && (
           <fieldset>
             <legend>{t("trip.title")}</legend>
-            <div className="row">
-              <label>{t("trip.start")}
-                <input type="date" value={p.start_date} min={inDays(0)} onChange={(e) => set("start_date", e.target.value)} />
-              </label>
-              <label>{t("trip.end")}
-                <input type="date" value={p.end_date} min={p.start_date || inDays(0)} onChange={(e) => set("end_date", e.target.value)} />
-              </label>
-            </div>
+            {/* one calendar: the first tap is the start date, the second the end date */}
+            <DateRangePicker label={t("range.label")} start={p.start_date} end={p.end_date} min={inDays(0)}
+              onChange={(s, e) => { touched.current = true; setP((prev) => ({ ...prev, start_date: s, end_date: e })); }} />
 
             <div className="field">
               <span id="cities-label">{t("multi.cities")}</span>

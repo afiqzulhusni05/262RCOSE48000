@@ -7,6 +7,10 @@ const en = {
   app: "AccessiTour",
   switchTo: "한국어",
   steps: ["Trip", "Needs", "Review"],
+  range: {
+    label: "Trip dates", placeholder: "Choose your dates", pickStart: "Tap your first day", pickEnd: "Now tap your last day",
+    prev: "Previous month", next: "Next month",
+  },
   trip: {
     title: "Where and when are you travelling?",
     region: "City", start: "Start date", end: "End date", party: "Travellers",
@@ -607,6 +611,10 @@ const ko: typeof en = {
   app: "액세시투어",
   switchTo: "English",
   steps: ["여행", "요구사항", "확인"],
+  range: {
+    label: "여행 날짜", placeholder: "날짜를 선택하세요", pickStart: "첫날을 누르세요", pickEnd: "이제 마지막 날을 누르세요",
+    prev: "이전 달", next: "다음 달",
+  },
   trip: {
     title: "언제, 어디로 여행하시나요?",
     region: "도시", start: "시작일", end: "종료일", party: "인원",
@@ -1199,6 +1207,10 @@ const ms: DeepPartial<typeof en> = {
   app: "AccessiTour",
   language: "Bahasa",
   steps: ["Perjalanan", "Keperluan", "Semak"],
+  range: {
+    label: "Tarikh perjalanan", placeholder: "Pilih tarikh anda", pickStart: "Ketik hari pertama", pickEnd: "Sekarang ketik hari terakhir",
+    prev: "Bulan sebelumnya", next: "Bulan seterusnya",
+  },
   trip: {
     title: "Ke mana dan bila anda melancong?",
     region: "Bandar", start: "Tarikh mula", end: "Tarikh tamat", party: "Bilangan pelancong",

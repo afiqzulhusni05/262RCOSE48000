@@ -1305,3 +1305,34 @@ input.autodate { background: var(--paper); border-style: dashed; color: var(--in
 .solo-switch { margin-top: 1.5rem; }
 .stagepill.own { background: #eef1fb; color: #2f4aa0; border-color: #c9d3f0; }
 .state.own { color: #2f4aa0; }
+
+/* Trip dates: one calendar, first tap = start, second tap = end */
+.rangepick { position: relative; display: grid; gap: .3rem; margin-bottom: .8rem; }
+.rp-label { font-weight: 600; }
+.rp-field { display: flex; align-items: center; gap: .5rem; width: 100%; text-align: left; font: inherit; color: var(--ink);
+  background: #fff; border: 1px solid #b8b8b8; border-radius: 8px; padding: .65rem .8rem; cursor: pointer; }
+.rp-field.empty { color: var(--muted); }
+.rp-field[aria-expanded="true"] { border-color: var(--harbor); box-shadow: 0 0 0 2px var(--tactile); }
+.rp-pop { position: absolute; top: 100%; left: 0; z-index: 50; margin-top: .4rem; background: #fff; border: 1px solid var(--mist);
+  border-radius: 14px; box-shadow: 0 10px 30px rgba(0,0,0,.15); padding: .8rem 1rem 1rem; width: max-content; max-width: calc(100vw - 2rem); }
+.rp-hint { margin: 0 2.5rem .4rem; text-align: center; font-weight: 600; color: var(--harbor); }
+.rp-nav { position: absolute; top: .55rem; left: .5rem; right: .5rem; display: flex; justify-content: space-between; pointer-events: none; }
+.rp-nav button { pointer-events: auto; }
+.rp-months { display: flex; gap: 1.5rem; }
+.rp-title { margin: .2rem 0 .4rem; font-size: 1rem; text-align: center; }
+.rangepick table { border-collapse: collapse; width: auto; margin: 0; }
+.rangepick th, .rangepick td, .rangepick tr { border: 0; }
+.rangepick th { font-size: .75rem; color: var(--muted); font-weight: 600; padding: .2rem 0; }
+.rangepick td { padding: 1px 0; text-align: center; }
+.rangepick td button { width: 2.5rem; height: 2.5rem; border: 0; border-radius: 50%; background: none; font: inherit; color: var(--ink); cursor: pointer; }
+.rangepick td button:hover:not(:disabled) { outline: 2px solid var(--harbor); outline-offset: -2px; }
+.rangepick td button:disabled { color: #c4c4c4; cursor: default; text-decoration: line-through; }
+.rangepick td.rp-between { background: var(--tactile); }
+.rangepick td.rp-start { background: linear-gradient(to right, transparent 50%, var(--tactile) 50%); }
+.rangepick td.rp-end { background: linear-gradient(to left, transparent 50%, var(--tactile) 50%); }
+.rangepick td.rp-start button, .rangepick td.rp-end button, .rangepick td.rp-single button { background: var(--harbor); color: #fff; font-weight: 700; }
+@media (max-width: 640px) {
+  .rp-second { display: none; }
+  .rp-pop { left: 50%; transform: translateX(-50%); }
+  .rangepick td button { width: 2.6rem; height: 2.6rem; }
+}
