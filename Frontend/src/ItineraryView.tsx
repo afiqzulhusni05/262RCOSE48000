@@ -240,6 +240,7 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
   // The AI writes the first draft in the background after the itinerary is created (or asked again);
   // it can take a few minutes. Until stops arrive, say so, instead of a bare "No stops yet".
   const [askedAt, setAskedAt] = useState<number | null>(null);
+  const [mapFocus, setMapFocus] = useState<{ n: number; day: number | null }>(); // "Show on map" presses
   const AI_WINDOW_MS = 5 * 60 * 1000;
   const started = Math.max(it.created_at ? Date.parse(it.created_at) : 0, askedAt ?? 0);
   const aiWriting = it.items.length === 0 && Date.now() - started < AI_WINDOW_MS;
@@ -284,7 +285,7 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
       <p role="alert" className="error sticky">{msg}</p>
 
       <Suspense fallback={<section className="mapslot" aria-busy="true" />}>
-        <TripMap itinerary={it} editable={editable} busy={busy} onAdd={(f) => run(() => addStop(it, f))} onDragPlace={(place, e) => startDrag({ place }, e)} />
+        <TripMap itinerary={it} editable={editable} busy={busy} focus={mapFocus} onAdd={(f) => run(() => addStop(it, f))} onDragPlace={(place, e) => startDrag({ place }, e)} />
       </Suspense>
 
       <NavNote hasNeeds={it.trip.mobility !== "normal"} />
@@ -317,12 +318,29 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
         </div>
       )}
 
+      {it.items.some((i) => i.lat !== null) && (
+        <div className="showmap">
+          <button type="button" className="ghost" onClick={() => setMapFocus((f) => ({ n: (f?.n ?? 0) + 1, day: null }))}>
+            <span aria-hidden="true">🗺️</span> {t("map.showAll")}
+          </button>
+          {it.items.some((i) => i.lat === null) && (
+            <small className="muted">{t("map.notAll", { count: it.items.filter((i) => i.lat === null).length })}</small>
+          )}
+        </div>
+      )}
+
       {Array.from({ length: it.days }, (_, i) => i + 1).map((day) => {
         const items = it.items.filter((i) => i.day_number === day);
         return (
           <section key={day}>
             <div className="dayhead">
               <h2>{t("itinerary.day", { n: day })} <small className="muted">{dayDate(it.trip.start_date, day)}</small></h2>
+              {it.days > 1 && items.some((i) => i.lat !== null) && (
+                <button type="button" className="ghost small daymap" onClick={() => setMapFocus((f) => ({ n: (f?.n ?? 0) + 1, day }))}
+                  aria-label={t("map.showDay", { day: t("itinerary.day", { n: day }) })} title={t("map.showDay", { day: t("itinerary.day", { n: day }) })}>
+                  <span aria-hidden="true">🗺️</span> {t("map.short")}
+                </button>
+              )}
               {editable && (
                 <button
                   type="button" className="ghost addbtn" aria-expanded={menuDay === day}

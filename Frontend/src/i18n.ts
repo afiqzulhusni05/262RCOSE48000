@@ -198,6 +198,7 @@ const en = {
     appMissing: "{{app}} didn't open. It may not be installed on this phone.", getApp: "Get {{app}}",
   },
   map: {
+    showAll: "Show all places on the map", short: "Map", showDay: "Show {{day}} on the map", onlyDay: "Showing {{day}}; other days are faded.", allDays: "Show all days", notAll_one: "{{count}} stop isn't on the map", notAll_other: "{{count}} stops aren't on the map",
     title: "Map", dayTip: "Day {{n}}",
     hint: "Numbers show the day of each stop. Click anywhere on the map to add that spot to the schedule, or move and zoom the map and ask for suggestions in that area.",
     suggest: "Suggest places in this area", suggesting: "Finding places…",
@@ -800,6 +801,7 @@ const ko: typeof en = {
     appMissing: "{{app}}이(가) 열리지 않았어요. 이 휴대폰에 설치되어 있지 않을 수 있어요.", getApp: "{{app}} 설치",
   },
   map: {
+    showAll: "모든 장소를 지도에서 보기", short: "지도", showDay: "{{day}} 지도에서 보기", onlyDay: "{{day}}만 표시 중이에요. 다른 날은 흐리게 보여요.", allDays: "모든 날 보기", notAll_one: "{{count}}곳은 지도에 없어요", notAll_other: "{{count}}곳은 지도에 없어요",
     title: "지도", dayTip: "{{n}}일차",
     hint: "숫자는 각 장소의 일차를 나타내요. 지도를 클릭해 그 위치를 일정에 추가하거나, 지도를 이동·확대한 뒤 그 지역의 추천을 받아 보세요.",
     suggest: "이 지역의 장소 추천받기", suggesting: "장소를 찾는 중…",
@@ -1376,6 +1378,7 @@ const ms: DeepPartial<typeof en> = {
     appMissing: "{{app}} tidak dibuka. Mungkin ia tidak dipasang pada telefon ini.", getApp: "Dapatkan {{app}}",
   },
   map: {
+    showAll: "Tunjuk semua tempat pada peta", short: "Peta", showDay: "Tunjuk {{day}} pada peta", onlyDay: "Menunjukkan {{day}}; hari lain dikaburkan.", allDays: "Tunjuk semua hari", notAll_one: "{{count}} hentian tiada pada peta", notAll_other: "{{count}} hentian tiada pada peta",
     title: "Peta", dayTip: "Hari {{n}}",
     hint: "Nombor menunjukkan hari setiap hentian. Klik di mana-mana pada peta untuk menambah tempat itu ke jadual, atau gerakkan peta dan minta cadangan di kawasan itu.",
     suggest: "Cadangkan tempat di kawasan ini", suggesting: "Mencari tempat…",
