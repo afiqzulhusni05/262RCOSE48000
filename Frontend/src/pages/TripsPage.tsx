@@ -149,7 +149,7 @@ function CityLine({ r, past }: { r: CityRow; past: boolean }) {
   const shortDate = useDates();
   const guide = r.booking?.guide_name;
   const action = past ? (r.itinerary ? "openPlan" : null)
-    : ({ noGuide: "choose", turnedDown: "choose", waiting: null, pay: "pay", planning: "openPlan", review: "review", waitingGuide: "openPlan", final: "openPlan" } as const)[r.stage];
+    : ({ noGuide: "choose", turnedDown: "choose", waiting: null, pay: "pay", planning: "openPlan", review: "review", waitingGuide: "openPlan", final: "openPlan", own: "openPlan" } as const)[r.stage];
   return (
     <li className={"cityrow stage-" + r.stage}>
       {guide ? <Avatar name={guide} photo={r.booking?.guide_photo} size="sm" /> : <span className="cityrow-noguide" aria-hidden="true">?</span>}

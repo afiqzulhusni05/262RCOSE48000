@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cityRows, groupGuideTrips, groupTrips } from "./tripsView";
-import type { HomeTrip } from "./home";
+import { tripStatus, type HomeTrip } from "./home";
 import type { Booking, ItinerarySummary } from "./types";
 
 const trip: HomeTrip = { id: 1, start_date: "2026-12-10", end_date: "2026-12-15", title: "cities:gyeongju,seoul,busan,jeju,incheon,daegu",
@@ -23,6 +23,14 @@ describe("cityRows", () => {
       ["gyeongju", "noGuide", "/t/1"], ["seoul", "waiting", "/t/1"], ["busan", "pay", "/pay/2"],
       ["jeju", "review", "/trips/70"], ["incheon", "final", "/trips/71"], ["daegu", "turnedDown", "/t/1"],
     ]);
+  });
+  it("marks a city planned without a guide as ready, and a whole trip planned alone as confirmed", () => {
+    const own = { ...itin(80, false, false), self_guided: true, segment_id: 11, guide_name: "" };
+    const rows = cityRows(trip, [b(1, 12, "pending")], [own]);
+    expect([rows[0].stage, rows[0].to, rows[0].itinerary?.id, rows[1].stage]).toEqual(["own", "/t/1", 80, "waiting"]);
+    const alone: HomeTrip = { ...trip, segments: trip.segments.slice(0, 1) };
+    expect(tripStatus(alone, [], [own])).toBe("confirmed");
+    expect(tripStatus(trip, [], [own])).toBe("needsGuide"); // the other cities still have nobody
   });
 });
 

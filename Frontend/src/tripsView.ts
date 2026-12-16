@@ -6,7 +6,7 @@ import type { Booking, ItinerarySummary } from "./types";
 const OPEN: Booking["status"][] = ["pending", "accepted", "completed"];
 
 /** Where one city of a trip stands, from first step to last. */
-export type Stage = "noGuide" | "turnedDown" | "waiting" | "pay" | "planning" | "review" | "waitingGuide" | "final";
+export type Stage = "noGuide" | "turnedDown" | "waiting" | "pay" | "planning" | "review" | "waitingGuide" | "final" | "own"; // own: planned without a guide
 
 export interface CityRow {
   segmentId: number;
@@ -26,7 +26,9 @@ export function cityRows(trip: HomeTrip, bookings: Booking[], itineraries: Itine
     const mine = bookings.filter((b) => b.team?.segment_id === s.id);
     const open = mine.filter((b) => OPEN.includes(b.status)).sort((a, b) => (a.team?.start_date ?? "").localeCompare(b.team?.start_date ?? ""))[0] ?? null;
     const it = open?.itinerary_id ? itineraries.find((x) => x.id === open.itinerary_id) ?? null : null;
-    const row = { segmentId: s.id, city: cities[i], start_date: s.start_date, end_date: s.end_date, booking: open, itinerary: it };
+    const own = !open ? itineraries.find((x) => x.self_guided && x.segment_id === s.id) ?? null : null;
+    const row = { segmentId: s.id, city: cities[i], start_date: s.start_date, end_date: s.end_date, booking: open, itinerary: it ?? own };
+    if (own) return { ...row, stage: "own", to: `/t/${trip.id}` } as CityRow; // ready: nobody else approves a plan of one's own
     if (!open) return { ...row, stage: mine.length ? "turnedDown" : "noGuide", to: `/t/${trip.id}` } as CityRow;
     if (open.status === "pending") return { ...row, stage: "waiting", to: `/t/${trip.id}` } as CityRow;
     if (open.team && !open.team.paid_at) return { ...row, stage: "pay", to: `/pay/${open.id}` } as CityRow;

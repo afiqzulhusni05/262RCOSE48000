@@ -1297,3 +1297,11 @@ input.autodate { background: var(--paper); border-style: dashed; color: var(--in
 .connecting .leg .legbtns { display: flex; flex-wrap: wrap; gap: .4rem; margin-left: auto; }
 
 .prewrap { white-space: pre-line; }
+
+/* "Plan on my own": a city planned without a guide */
+.solo-choice { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+  border: 1px dashed var(--line, #cfd6e0); border-radius: 12px; padding: .8rem 1rem; margin: .5rem 0 1rem; }
+.solo-choice p { margin: .2rem 0 0; }
+.solo-switch { margin-top: 1.5rem; }
+.stagepill.own { background: #eef1fb; color: #2f4aa0; border-color: #c9d3f0; }
+.state.own { color: #2f4aa0; }

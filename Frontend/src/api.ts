@@ -205,8 +205,8 @@ function toItinerary(it: team.TeamItinerary): Itinerary {
     comments: it.comments.filter((c) => c.item_id === i.id).map(comment),
   }));
   return {
-    id: it.id, booking_id: it.booking_id, owner_name: it.tourist.full_name, guide_id: it.guide.id,
-    guide_name: it.guide.full_name, guide_name_ko: "",
+    id: it.id, booking_id: it.booking_id ?? undefined, owner_name: it.tourist.full_name, guide_id: it.guide?.id ?? 0,
+    guide_name: it.guide?.full_name ?? "", guide_name_ko: "", self_guided: Boolean(it.self_guided) || it.guide === null,
     trip: {
       region: it.region.toLowerCase(), start_date: it.start_date, end_date: it.end_date, party_size: it.group_size,
       languages: [it.tourist.preferred_language], budget_per_day: 0,
@@ -248,8 +248,11 @@ export const listItineraries = () => authed(async (tok): Promise<ItinerarySummar
     id: x.id, plan_id: null, trip_id: x.trip_id, team_booking_id: x.booking_id, guide_name: x.guide_name, guide_name_ko: "",
     owner_name: x.tourist_name, region: x.region.toLowerCase(), start_date: x.start_date, end_date: x.end_date,
     stops: x.stops, approved_by_tourist: x.approved_by_tourist, approved_by_guide: x.approved_by_guide,
+    self_guided: Boolean(x.self_guided) || x.booking_id === null, segment_id: x.segment_id ?? null,
   })));
 export const getItinerary = (id: number) => authed(async (tok) => toItinerary(await team.getItinerary(tok, id)));
+/** Plan one city of a trip without a guide (opens, or starts, its own itinerary). */
+export const openSelfGuided = (segmentId: number) => authed(async (tok) => toItinerary(await team.openSelfGuided(tok, segmentId)));
 
 // Each change returns the whole updated itinerary. The server knows from the account whether it is the tourist or guide.
 export const addStop = (it: Itinerary, f: StopFields) =>

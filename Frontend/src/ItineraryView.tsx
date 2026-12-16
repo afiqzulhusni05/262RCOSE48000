@@ -234,7 +234,8 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
   }, [dragging]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const guideName = loc(it.guide_name, it.guide_name_ko);
-  const final = it.approved_by_tourist && it.approved_by_guide;
+  const solo = Boolean(it.self_guided); // planned without a guide: nobody else approves, pays or checks
+  const final = !solo && it.approved_by_tourist && it.approved_by_guide;
   const editable = role !== null && (!final || reopened);
   // The AI writes the first draft in the background after the itinerary is created (or asked again);
   // it can take a few minutes. Until stops arrive, say so, instead of a bare "No stops yet".
@@ -259,7 +260,12 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
           {it.source === "sample" && <p className="notice">{t("itinerary.sample")}</p>}
         </>
       )}
-      {checksOpen && <p className="notice check">{t("itinerary.checkNote")}</p>}
+      {solo && (
+        <p className={`notice solo${it.trip.mobility !== "normal" ? " check" : ""}`}>
+          <strong>{t("solo.yourPlan")}</strong> {t(it.trip.mobility !== "normal" ? "solo.accessWarning" : "solo.planNote")}
+        </p>
+      )}
+      {checksOpen && !solo && <p className="notice check">{t("itinerary.checkNote")}</p>}
       {it.items.length === 0 && role !== null && (aiWriting ? (
         <div className="notice ai-status" role="status">
           <span className="spinner" aria-hidden="true" />
@@ -386,6 +392,7 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
         );
       })}
 
+      {!solo && (<>
       <Chat
         itineraryId={it.id} messages={it.messages} role={role} busy={busy}
         other={role === "guide" ? t("collab.traveller") : guideName}
@@ -418,6 +425,7 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
           </>
         )}
       </div>
+      </>)}
     </>
   );
 }

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type KeyboardEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ApiError, deleteTrip, getConnectingOptions, getItinerary, listBookings, requestTeamBooking, teamToken } from "../api";
+import { ApiError, deleteTrip, getConnectingOptions, getItinerary, listBookings, listItineraries, openSelfGuided, requestTeamBooking, teamToken } from "../api";
 import BookingList from "../BookingList";
 import ItineraryView from "../ItineraryView";
 import { segmentCities, stayDays } from "../multiCity";
@@ -41,13 +41,18 @@ export default function TeamTripPage() {
   const [comparing, setComparing] = useState(false);
   const [mode, setMode] = useState<Record<number, "one" | "mix">>({}); // by segment id: the tourist's pick
   const [mixCount, setMixCount] = useState<Record<number, number>>({}); // by segment id: how many guide mixes exist
+  const [solo, setSolo] = useState<Record<number, Itinerary>>({}); // by segment id: cities planned without a guide
+  const [guideAnyway, setGuideAnyway] = useState<Record<number, boolean>>({}); // by segment id: looking at guides after all
 
   const load = useCallback(async () => {
     const tok = teamToken()!;
     const tripId = Number(id);
-    const [tr, m, all] = await Promise.all([team.getTrip(tok, tripId), team.tripMatches(tok, tripId), listBookings()]);
+    const [tr, m, all, plans] = await Promise.all([team.getTrip(tok, tripId), team.tripMatches(tok, tripId), listBookings(), listItineraries()]);
     const mine = all.filter((b) => b.team?.trip_id === tripId);
     const its = await Promise.all(mine.filter((b) => b.itinerary_id !== null).map(async (b) => [b.id, await getItinerary(b.itinerary_id!)] as const));
+    const own = await Promise.all(plans.filter((p) => p.self_guided && p.trip_id === tripId && p.segment_id)
+      .map(async (p) => [p.segment_id!, await getItinerary(p.id)] as const));
+    setSolo(Object.fromEntries(own));
     setTrip(tr);
     setMatches(Object.fromEntries(m.segments.map((s) => [s.segment.id, s])));
     setBookings(mine);
@@ -62,7 +67,9 @@ export default function TeamTripPage() {
     return () => { live = false; };
   }, [load]);
 
-  const onItinerary = useCallback((it: Itinerary) => setItineraries((prev) => ({ ...prev, [it.trip.team_booking_id!]: it })), []);
+  const onItinerary = useCallback((it: Itinerary) => it.self_guided
+    ? setSolo((prev) => ({ ...prev, ...Object.fromEntries(Object.entries(prev).filter(([, x]) => x.id === it.id).map(([k]) => [k, it])) }))
+    : setItineraries((prev) => ({ ...prev, [it.booking_id!]: it })), []);
 
   // How many ways a few guides could share this stay, for the "Mix of guides" switch (short sessions have none).
   const segNow = trip?.segments[tab];
@@ -103,6 +110,20 @@ export default function TeamTripPage() {
   };
   const allItems = trip.segments.flatMap((s) => bookingsFor(s).flatMap((b) => itineraries[b.id]?.items ?? []));
 
+  /** Plan this city without a guide: the AI writes the first draft, and the tourist changes it alone. */
+  const planSolo = async (s: team.TeamSegment) => {
+    setBusy(-1);
+    setMsg("");
+    try {
+      const it = await openSelfGuided(s.id);
+      setSolo((prev) => ({ ...prev, [s.id]: it }));
+      setGuideAnyway((prev) => ({ ...prev, [s.id]: false }));
+    } catch (e) {
+      setMsg(e instanceof ApiError && e.status === 404 ? t("solo.notYet") : e instanceof ApiError && e.detail ? e.detail : t("solo.failed"));
+    } finally {
+      setBusy(null);
+    }
+  };
   const request = async (s: team.TeamSegment, m: team.TeamMatch) => {
     setBusy(m.guide.id);
     setMsg("");
@@ -217,8 +238,37 @@ export default function TeamTripPage() {
             <CoveragePlanner segmentId={seg.id} onBooked={reload} seg={seg} matchFor={(gid) => found?.items.find((x) => x.guide.id === gid)}
               title={t("teamtrip.stillOpen", { defaultValue: "Guides for the days still open" })} />
           </>
+        ) : solo[seg.id] && !guideAnyway[seg.id] ? (
+          <>
+            <ItineraryView key={solo[seg.id].id} itinerary={solo[seg.id]} onChange={onItinerary} role="tourist"
+              progressTitle={multi ? t("multi.cityProgress", { city: city(seg) }) : undefined} />
+            <p className="solo-switch muted">
+              {t("solo.wantGuide")}{" "}
+              <button type="button" className="textlink" onClick={() => setGuideAnyway((x) => ({ ...x, [seg.id]: true }))}>
+                {t("solo.findGuide")}
+              </button>
+            </p>
+          </>
         ) : (
           <>
+            {solo[seg.id] ? (
+              <p className="notice">
+                {t("solo.kept")}{" "}
+                <button type="button" className="ghost small" onClick={() => setGuideAnyway((x) => ({ ...x, [seg.id]: false }))}>
+                  {t("solo.backToPlan")}
+                </button>
+              </p>
+            ) : (
+              <div className="solo-choice">
+                <div>
+                  <strong>{t("solo.title")}</strong>
+                  <p className="muted">{t("solo.hint")}</p>
+                </div>
+                <button type="button" className="ghost" disabled={busy !== null} onClick={() => planSolo(seg)}>
+                  {busy === -1 ? t("solo.starting") : t("solo.start")}
+                </button>
+              </div>
+            )}
             {turnedDown(seg).length > 0 && (
               <p className="notice check">
                 {[...new Map(turnedDown(seg).map((b) => [b.guide_id, b])).values()]

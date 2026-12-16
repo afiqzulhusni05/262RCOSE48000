@@ -391,8 +391,9 @@ export interface TeamItem extends TeamItemIn {
 export interface TeamComment { id: number; item_id: number | null; author: "TOURIST" | "GUIDE"; author_name: string; body: string; created_at: string }
 export interface TeamItinerary {
   id: number;
-  booking_id: number;
-  booking_status: TeamBookingStatus;
+  booking_id: number | null; // null: self-guided (planned without a guide)
+  booking_status: TeamBookingStatus | null;
+  self_guided?: boolean;
   paid_at?: string | null; // missing on servers older than feature/pay-to-confirm-backend
   trip_id: number;
   region: string;
@@ -400,7 +401,7 @@ export interface TeamItinerary {
   end_date: string;
   group_size: number;
   tourist: TeamBooking["tourist"];
-  guide: TeamGuideSummary;
+  guide: TeamGuideSummary | null; // null: self-guided
   you_are: "TOURIST" | "GUIDE";
   accessibility_review: boolean;
   approved_by_tourist: boolean;
@@ -410,12 +411,17 @@ export interface TeamItinerary {
   created_at?: string; // the AI draft is written in the background just after this
 }
 export interface TeamItinerarySummary {
-  id: number; booking_id: number; trip_id: number; region: string; start_date: string; end_date: string;
+  id: number; booking_id: number | null; trip_id: number; region: string; start_date: string; end_date: string;
   tourist_name: string; guide_name: string; stops: number; approved_by_tourist: boolean; approved_by_guide: boolean;
+  self_guided?: boolean; // planned without a guide (feature/self-guided-backend)
+  segment_id?: number | null; // the trip city it plans
 }
 
 const IT = "/itineraries";
 export const listItineraries = (token: string) => call<TeamItinerarySummary[]>("GET", IT, token);
+/** Plan one city of the tourist's trip without a guide; the AI's first draft follows a little later. */
+export const openSelfGuided = (token: string, segmentId: number) =>
+  call<TeamItinerary>("POST", `${IT}/self-guided`, token, { segment_id: segmentId });
 /** The itinerary for an accepted booking, created (empty) the first time either side opens it. */
 export const openItinerary = (token: string, bookingId: number) => call<TeamItinerary>("POST", IT, token, { booking_id: bookingId });
 export const getItinerary = (token: string, id: number) => call<TeamItinerary>("GET", `${IT}/${id}`, token);

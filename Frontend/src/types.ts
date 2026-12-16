@@ -97,6 +97,7 @@ export interface Itinerary {
   source: "ai" | "sample" | "plan"; // "plan" = written by the tourist and guide (no AI draft)
   days: number;
   accessibility_review: boolean;
+  self_guided?: boolean; // planned without a guide: no payment, approval or guide check
   approved_by_tourist: boolean;
   /** Whether the booking is paid; the tourist pays before approving. null = unknown (the server doesn't say). */
   paid?: boolean | null;
@@ -187,6 +188,8 @@ export interface ItinerarySummary {
   stops: number;
   approved_by_tourist: boolean;
   approved_by_guide: boolean;
+  self_guided?: boolean; // planned without a guide
+  segment_id?: number | null; // the trip city it plans (team API)
 }
 
 /** A tourist's saved defaults, used to pre-fill the trip profile. */

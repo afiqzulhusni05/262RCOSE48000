@@ -24,7 +24,7 @@ const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.p
  * pays before approving, also means paid). Only these go in the big "next trip" card on the home page.
  */
 export function confirmedTrips<T extends HomeTrip>(trips: T[], bookings: Booking[], itineraries: ItinerarySummary[]): T[] {
-  return trips.filter((x) => x.segments.length > 0 && cityRows(x, bookings, itineraries).every((r) => r.stage === "final"));
+  return trips.filter((x) => x.segments.length > 0 && cityRows(x, bookings, itineraries).every((r) => r.stage === "final" || r.stage === "own"));
 }
 
 /** Where a whole trip stands: the furthest-behind of its cities decides. */
@@ -34,7 +34,7 @@ export function tripStatus(trip: HomeTrip, bookings: Booking[], itineraries: Iti
   if (stages.length === 0 || stages.some((s) => s === "noGuide" || s === "turnedDown")) return "needsGuide";
   if (stages.includes("waiting")) return "awaitingGuide";
   if (stages.includes("pay")) return "awaitingPayment";
-  if (stages.some((s) => s !== "final")) return "awaitingConfirmation";
+  if (stages.some((s) => s !== "final" && s !== "own")) return "awaitingConfirmation";
   return "confirmed";
 }
 
