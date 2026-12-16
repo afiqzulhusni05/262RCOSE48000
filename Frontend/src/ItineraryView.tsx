@@ -239,10 +239,9 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
   // The AI writes the first draft in the background after the itinerary is created (or asked again);
   // it can take a few minutes. Until stops arrive, say so, instead of a bare "No stops yet".
   const [askedAt, setAskedAt] = useState<number | null>(null);
-  const [mapFocus, setMapFocus] = useState(0); // "Show on map" presses
+  const [mapFocus, setMapFocus] = useState<{ n: number; id: number }>(); // "Show on map" pressed on a stop
   const [dayView, setDayView] = useState<number | null>(null); // the day picked in the day tabs; null = all days
   const shownDays = Array.from({ length: it.days }, (_, i) => i + 1).filter((d) => dayView === null || d === dayView);
-  const dayItems = it.items.filter((i) => dayView === null || i.day_number === dayView);
   const AI_WINDOW_MS = 5 * 60 * 1000;
   const started = Math.max(it.created_at ? Date.parse(it.created_at) : 0, askedAt ?? 0);
   const aiWriting = it.items.length === 0 && Date.now() - started < AI_WINDOW_MS;
@@ -332,17 +331,6 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
         </div>
       )}
 
-      {dayItems.some((i) => i.lat !== null) && (
-        <div className="showmap">
-          <button type="button" className="ghost" onClick={() => setMapFocus((n) => n + 1)}>
-            <span aria-hidden="true">🗺️</span> {dayView === null ? t("map.showAll") : t("map.showDay", { day: t("itinerary.day", { n: dayView }) })}
-          </button>
-          {dayItems.some((i) => i.lat === null) && (
-            <small className="muted">{t("map.notAll", { count: dayItems.filter((i) => i.lat === null).length })}</small>
-          )}
-        </div>
-      )}
-
       {shownDays.map((day) => {
         const items = it.items.filter((i) => i.day_number === day);
         return (
@@ -410,6 +398,7 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
                   onComment={(body) => run(() => addComment(it, item.id, body))}
                   onProgress={(next) => track(item, next)}
                   onDragStart={(e) => startDrag({ item }, e)}
+                  onShowOnMap={() => setMapFocus((f) => ({ n: (f?.n ?? 0) + 1, id: item.id }))}
                 />
               ))}
             </ol>

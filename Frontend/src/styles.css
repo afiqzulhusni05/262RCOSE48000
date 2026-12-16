@@ -1341,7 +1341,6 @@ input.autodate { background: var(--paper); border-style: dashed; color: var(--in
 
 /* "Show on map" */
 .mapsection { scroll-margin-top: 5rem; }
-.showmap { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 1rem 0 .5rem; }
 .mapfocus { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
   background: var(--tactile); border-radius: 8px; padding: .4rem .7rem; margin: .4rem 0; }
 

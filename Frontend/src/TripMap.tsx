@@ -23,13 +23,13 @@ const label = (text: string) => {
 };
 
 /** Itinerary map: shows the stops, lets the user add a clicked spot or an AI suggestion to the schedule. */
-export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPlace, day = null, onAllDays, focus = 0 }: {
+export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPlace, day = null, onAllDays, focus }: {
   itinerary: Itinerary;
   /** The day picked in the stop list: the map zooms to its stops and fades the others' pins. null = every day. */
   day?: number | null;
   onAllDays?: () => void;
-  /** Goes up on each "Show on map" press: scroll the map into view and zoom to the (day's) stops. */
-  focus?: number;
+  /** "Show on map" pressed on a stop (n goes up on each press): scroll the map into view and zoom to that stop. */
+  focus?: { n: number; id: number };
   editable: boolean;
   busy: boolean;
   onAdd: (f: StopFields) => Promise<boolean>; // true when the server accepted it
@@ -53,6 +53,7 @@ export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPl
   const [accessibleOnly, setAccessibleOnly] = useState(true);
   const onlyDay = day; // other days' pins are faded
   const section = useRef<HTMLElement>(null);
+  const markers = useRef(new Map<number, L.Marker>()); // stop pins by item id
 
   // Map clicks are wired once, so they read the latest handler through a ref.
   const onPick = useRef<(lat: number, lng: number) => void>(() => {});
@@ -85,11 +86,13 @@ export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPl
   useEffect(() => {
     const group = layers.current.stops.clearLayers();
     const placed = it.items.filter((i) => i.lat !== null && i.lng !== null);
+    markers.current.clear();
     placed.forEach((i) => {
       const faded = onlyDay !== null && i.day_number !== onlyDay;
-      L.marker([i.lat!, i.lng!], { icon: pin("stop", String(i.day_number)), keyboard: false, opacity: faded ? 0.3 : 1, zIndexOffset: faded ? -100 : 0 })
+      const m = L.marker([i.lat!, i.lng!], { icon: pin("stop", String(i.day_number)), keyboard: false, opacity: faded ? 0.3 : 1, zIndexOffset: faded ? -100 : 0 })
         .bindTooltip(label(`${t("itinerary.day", { n: i.day_number })} · ${i.start_time} · ${i.place_name}`))
         .addTo(group);
+      markers.current.set(i.id, m);
     });
     if (!fitted.current && placed.length) {
       map.current?.fitBounds(L.latLngBounds(placed.map((i) => [i.lat!, i.lng!])), { padding: [40, 40], maxZoom: 14 });
@@ -112,12 +115,15 @@ export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPl
     fitStops(day);
   }, [day]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // "Show on map" pressed in the stop list: bring the map into view and zoom to the stops
+  // "Show on map" pressed on a stop: bring the map into view, zoom to the stop and show its name
   useEffect(() => {
-    if (!focus) return;
+    const stop = focus && it.items.find((i) => i.id === focus.id);
+    if (!stop || stop.lat === null || stop.lng === null || !map.current) return;
     section.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    fitStops(day);
-  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
+    map.current.invalidateSize();
+    map.current.setView([stop.lat, stop.lng], 16);
+    markers.current.get(stop.id)?.openTooltip();
+  }, [focus?.n]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const group = layers.current.recs.clearLayers();

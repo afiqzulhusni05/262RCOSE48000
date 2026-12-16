@@ -102,7 +102,7 @@ export function StopForm({ initial, days, submitLabel, busy, onSubmit, onCancel,
 
 const PROGRESS_MARK: Record<Progress, string> = { upcoming: "○", on_the_way: "→", visited: "✓", skipped: "×" };
 
-export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, days, editable, isGuide, canComment, busy, onSave, onDelete, onCheck, onComment, onProgress, onDragStart }: {
+export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, days, editable, isGuide, canComment, busy, onSave, onDelete, onCheck, onComment, onProgress, onDragStart, onShowOnMap }: {
   item: ItineraryItem;
   /** The description in the reader's language (see "Translate" in ItineraryView); the item keeps its own text. */
   shownActivity?: string;
@@ -110,6 +110,8 @@ export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, 
   shownName?: string;
   /** Pressing the ⠿ handle starts dragging this stop to another time slot (see ItineraryView). */
   onDragStart?: (e: ReactPointerEvent<HTMLButtonElement>) => void;
+  /** "Show on map": scroll up to the trip map and zoom to this stop. */
+  onShowOnMap?: () => void;
   next?: ItineraryItem; // the stop after this one on the same day, to notice an overlap
   near: string; // the trip's city, to narrow a search by name
   accessNeeds: boolean; // the traveller has a mobility need: offer the nearest accessible toilet
@@ -202,7 +204,7 @@ export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, 
 
         {editing === null && (
           <StopNav
-            place={{ name: item.place_name, lat: item.lat, lng: item.lng }} near={near}
+            place={{ name: item.place_name, lat: item.lat, lng: item.lng }} near={near} onShowOnMap={onShowOnMap}
           />
         )}
         {editing === null && accessNeeds && item.lat !== null && item.lng !== null && (

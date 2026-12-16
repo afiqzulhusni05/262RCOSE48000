@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { directionsLink, hasCoords, showLink, type Place } from "./mapLinks";
 
 /** The Kakao Map link under one stop: directions to it from wherever the person is right now (or a search by name). */
-export function StopNav({ place, near }: { place: Place; near: string }) {
+export function StopNav({ place, near, onShowOnMap }: { place: Place; near: string; onShowOnMap?: () => void }) {
   const { t } = useTranslation();
   // Every stop works the same: one link, with directions from the person's current location (Kakao Map fills
   // it in), since during the trip they are rarely exactly at the previous stop. Kakao's directions page also
@@ -25,6 +25,13 @@ export function StopNav({ place, near }: { place: Place; near: string }) {
             </a>
           </li>
         ))}
+        {onShowOnMap && hasCoords(place) && (
+          <li>
+            <button type="button" className="ghost small" onClick={onShowOnMap}>
+              {t("map.showOnMap")}<span className="sr-only">: {place.name}</span>
+            </button>
+          </li>
+        )}
       </ul>
       {!hasCoords(place) && <p className="muted">{t("go.byName")}</p>}
     </div>
