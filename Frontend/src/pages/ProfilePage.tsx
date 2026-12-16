@@ -168,7 +168,7 @@ export default function ProfilePage() {
         if (sessions > team.MAX_SEGMENTS) return setErr(t("hours.err.tooMany", { max: team.MAX_SEGMENTS }));
       }
       if (!(p.budget_per_day > 0)) return setErr(t("err.budget"));
-      if (p.languages.length === 0) return setErr(t("err.language"));
+      if (withGuide && p.languages.length === 0) return setErr(t("err.language")); // only to match a guide
     }
     setErr("");
     setStep(step + 1);
@@ -334,9 +334,10 @@ export default function ProfilePage() {
             </div>
           </fieldset>
         )}
-        {step === 0 && (
+        {/* guide languages only matter for matching; on my own, the profile's languages are kept as they are */}
+        {step === 0 && withGuide && (
           <MultiSelect
-            label={t(withGuide ? "trip.language" : "solo.languages")} options={LANGS} value={p.languages}
+            label={t("trip.language")} options={LANGS} value={p.languages}
             onChange={(v) => set("languages", v)} optionLabel={(l) => t(`lang.${l}`)}
           />
         )}
@@ -387,7 +388,7 @@ export default function ProfilePage() {
               </>}
               <dt>{t("trip.party")}</dt><dd>{p.party_size}</dd>
               {withGuide && <><dt>{t("trip.budget")}</dt><dd>₩{p.budget_per_day.toLocaleString()}</dd></>}
-              <dt>{t(withGuide ? "trip.language" : "solo.languages")}</dt><dd>{p.languages.map((l) => t(`lang.${l}`)).join(", ")}</dd>
+              {withGuide && <><dt>{t("trip.language")}</dt><dd>{p.languages.map((l) => t(`lang.${l}`)).join(", ")}</dd></>}
               <dt>{t("needs.mobility")}</dt><dd>{(t(`mobility.${p.mobility}`) as unknown as string[])[0]}</dd>
               <dt>{t("needs.interests")}</dt><dd>{p.interests.map((i) => t(`interest.${i}`)).join(", ") || "–"}</dd>
               <dt>{t("needs.dietary")}</dt><dd>{p.dietary.map((d) => t(`diet.${d}`)).join(", ") || "–"}</dd>
