@@ -4,7 +4,7 @@ import NearestToilet from "./NearestToilet";
 import { StopNav } from "./StopNav";
 import TimeWheel from "./TimeWheel";
 import { MODES } from "./mapLinks";
-import { MAX_VISIT_MIN, overlapsNext, STATES, VISIT_PRESETS } from "./progress";
+import { MAX_VISIT_MIN, overlapsNext, PICKABLE, VISIT_PRESETS } from "./progress";
 import type { ItineraryItem, Progress, StopFields, Transport } from "./types";
 
 /** "45 min", "1 h", "1 h 30 min" */
@@ -197,7 +197,7 @@ export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, 
         {showPicker && (
           <label className="statuspick">{t("progress.status")}
             <select value={item.progress} disabled={busy} onChange={(e) => onProgress(e.target.value as Progress)}>
-              {STATES.map((p) => <option key={p} value={p}>{PROGRESS_MARK[p]} {t(`progress.state.${p}`)}</option>)}
+              {(item.progress === "on_the_way" ? ["on_the_way" as const, ...PICKABLE] : PICKABLE).map((p) => <option key={p} value={p}>{PROGRESS_MARK[p]} {t(`progress.state.${p}`)}</option>)}
             </select>
           </label>
         )}

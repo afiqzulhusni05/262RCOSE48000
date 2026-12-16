@@ -8,7 +8,7 @@ import StopPicker from "./StopPicker";
 import { useLocalized } from "./names";
 import { Stop } from "./Stop";
 import TripProgress from "./TripProgress";
-import { STATES } from "./progress";
+import { PICKABLE } from "./progress";
 import type { Itinerary, ItineraryItem, Meal, Progress, Recommendation, Role } from "./types";
 
 // The map and its drawing library are large, so they load only when an itinerary is opened.
@@ -306,7 +306,7 @@ export default function ItineraryView({ itinerary: it, onChange, role, progressT
       <label className="stopfilter">{t("progress.filter")}
         <select value={show} onChange={(e) => setShow(e.target.value as typeof show)}>
           <option value="all">{t("progress.all")}</option>
-          {STATES.map((p) => <option key={p} value={p}>{t(`progress.state.${p}`)}</option>)}
+          {PICKABLE.map((p) => <option key={p} value={p}>{t(`progress.state.${p}`)}</option>)}
         </select>
       </label>
 

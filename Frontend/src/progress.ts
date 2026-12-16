@@ -2,6 +2,8 @@
 import type { Progress } from "./types";
 
 export const STATES: Progress[] = ["upcoming", "on_the_way", "visited", "skipped"];
+/** The statuses a traveller can pick (not "on the way"; stops already marked so still show it). */
+export const PICKABLE: Progress[] = ["upcoming", "visited", "skipped"];
 
 export interface Summary {
   total: number;
