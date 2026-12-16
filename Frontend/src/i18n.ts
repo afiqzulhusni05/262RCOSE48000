@@ -309,6 +309,7 @@ const en = {
     call: "Call", directions: "Directions",
   },
   sos: {
+    moveHint: "Tap for emergency help. Press and drag to move it.", 
     button: "SOS", open: "Emergency help", title: "Emergency help",
     intro: "Call first. These numbers are free from any phone in Korea.",
     numbers: [
@@ -903,6 +904,7 @@ const ko: typeof en = {
     call: "전화", directions: "길찾기",
   },
   sos: {
+    moveHint: "누르면 긴급 도움을 열어요. 길게 눌러 끌면 옮길 수 있어요.", 
     button: "SOS", open: "긴급 도움", title: "긴급 도움",
     intro: "먼저 전화하세요. 한국의 모든 전화에서 무료로 걸 수 있어요.",
     numbers: [
@@ -1517,6 +1519,7 @@ const ms: DeepPartial<typeof en> = {
     call: "Telefon", directions: "Arah",
   },
   sos: {
+    moveHint: "Ketik untuk bantuan kecemasan. Tekan dan seret untuk mengalihkannya.", 
     button: "SOS", open: "Bantuan kecemasan", title: "Bantuan kecemasan",
     intro: "Telefon dahulu. Nombor ini percuma dan boleh dihubungi dari mana-mana telefon di Korea.",
     numbers: [
