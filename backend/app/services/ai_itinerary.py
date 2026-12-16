@@ -14,6 +14,8 @@ from pydantic import (
 
 from app.config import settings
 from app.services.kakao_place import (
+    building_names_in,
+    find_building,
     find_verified_place,
     normalize_name,
 )
@@ -57,6 +59,10 @@ class GeneratedStop(BaseModel):
 
     # Korean name used only to search Kakao.
     place_name_ko: Optional[str] = None
+
+    # Korean map name of the mall, department store, market or station the place
+    # is inside, if any. Used to pin the building when the place can't be found.
+    inside_ko: Optional[str] = None
 
     # Helps verify Kakao category.
     place_category: Literal[
@@ -133,6 +139,18 @@ PLACE_NAME_RULES = """
   If you are not reasonably confident about the official Korean
   name, return null instead of guessing.
 
+- inside_ko:
+  When the place is a shop, restaurant or cafe INSIDE a mall, department
+  store, market, underground shopping centre or station, give that building's
+  Korean name as it appears on a Korean map service.
+
+  Examples:
+  "AK&홍대"
+  "롯데월드몰"
+  "광장시장"
+
+  Otherwise, or when you are not reasonably confident, return null.
+
 - place_category:
   Use "FOOD" for restaurants and cafes.
 
@@ -148,6 +166,7 @@ PLACE_NAME_RULES = """
   end_time
   place_name
   place_name_ko
+  inside_ko
   place_category
   activity
 
@@ -212,6 +231,7 @@ def generate_with_baze(prompt: str) -> GeneratedStops:
                 "end_time": "HH:MM",
                 "place_name": "string",
                 "place_name_ko": "string or null",
+                "inside_ko": "string or null",
                 "place_category": "FOOD, ATTRACTION, or OTHER",
                 "activity": "string"
                 }
@@ -363,13 +383,22 @@ def verify_stop(
     )
 
     # kakao_place.py logs whether the place was verified
-    return find_verified_place(
+    place = find_verified_place(
         names=[
             stop.place_name_ko,
             stop.place_name,
         ],
         region=region,
         place_category=stop.place_category,
+    )
+
+    if place is not None:
+        return place
+
+    # A shop inside a mall, market or station: pin the building instead
+    return find_building(
+        [stop.inside_ko, *building_names_in(stop.place_name_ko), *building_names_in(stop.place_name)],
+        region,
     )
 
 
@@ -584,6 +613,11 @@ def _find_alternatives(
 # Attach verified Kakao coordinates
 # --------------------------------------------------
 
+def building_note(activity: str, building: str) -> str:
+    """The stop's description, saying the map pin is the building it's inside."""
+    return f"{activity} (The map pin shows {building}, the building it is in.)".strip()
+
+
 def attach_verified_coordinates(
     generated_stops: GeneratedStops,
     region: str,
@@ -609,9 +643,14 @@ def attach_verified_coordinates(
         else:
             place = matches[index]
 
+        activity = stop.activity
+
         if place:
             latitude = place["latitude"]
             longitude = place["longitude"]
+
+            if place.get("building"):
+                activity = building_note(activity, place["kakao_place_name"])
 
         final_stops.append(
             ItineraryStop(
@@ -619,7 +658,7 @@ def attach_verified_coordinates(
                 start_time=stop.start_time,
                 end_time=stop.end_time,
                 place_name=stop.place_name,
-                activity=stop.activity,
+                activity=activity,
                 latitude=latitude,
                 longitude=longitude,
             )

@@ -659,6 +659,129 @@ def verify_branch_candidate(
     return BRANCH_MATCH_SCORE
 
 
+# Kakao category words for places that hold other places: a shop inside one of
+# these can be pinned at the building when the shop itself can't be verified.
+BUILDING_WORDS = (
+    "백화점",
+    "쇼핑몰",
+    "아울렛",
+    "면세점",
+    "대형마트",
+    "시장",
+    "지하상가",
+    "쇼핑센터",
+    "기차역",
+    "터미널",
+    "공항",
+)
+
+# Kakao category group codes for the same: large supermarket, subway station.
+BUILDING_CATEGORY_CODES = {"MT1", "SW8"}
+
+
+def is_building(candidate: dict) -> bool:
+    """Kakao lists the place as a mall, department store, market, station or similar."""
+    if candidate.get("category_group_code") in BUILDING_CATEGORY_CODES:
+        return True
+    category = candidate.get("category_name", "")
+    return any(word in category for word in BUILDING_WORDS)
+
+
+def find_building(
+    names: list[Optional[str]],
+    region: str,
+) -> Optional[dict]:
+    """
+    The mall, department store, market or station a place is inside,
+    e.g. "AK&홍대" for a shop in it, for when the shop itself can't be verified.
+
+    Building names are often written differently from Kakao's ("AK플라자 홍대"
+    for "AK&홍대"), so the name check is looser than for the place itself:
+    the first result (Kakao sorts by accuracy) that Kakao lists as a building,
+    inside the region, is accepted. When the search finds buildings far apart,
+    we can't tell which one is meant, so return None.
+
+    Returns the same fields as find_verified_place, plus "building": True.
+    """
+
+    region = region.upper()
+
+    if not settings.kakao_rest_api_key:
+        return None
+
+    tried = []
+
+    for name in names:
+        query = (name or "").strip()
+
+        if len(normalize_name(query)) < 2 or query in tried:
+            continue
+
+        tried.append(query)
+
+        try:
+            candidates = search_place_candidates(query, region)
+
+        except RuntimeError as error:
+            logger.warning(
+                "Kakao building search failed for %r: %s",
+                query,
+                error,
+            )
+            continue
+
+        buildings = [
+            candidate
+            for candidate in candidates
+            if is_building(candidate) and is_in_region(candidate, region)
+        ]
+
+        if not buildings:
+            continue
+
+        if any(
+            distance_km(buildings[0], other) > AMBIGUOUS_DISTANCE_KM
+            for other in buildings[1:]
+        ):
+            logger.info("Several buildings found for %r, not pinned", query)
+            continue
+
+        best = buildings[0]
+
+        logger.info("Pinned at the building %r for %r", best["place_name"], query)
+
+        return {
+            "kakao_place_id": best["id"],
+            "kakao_place_name": best["place_name"],
+            "address": (
+                best.get("road_address_name")
+                or best.get("address_name")
+            ),
+            "latitude": float(best["y"]),
+            "longitude": float(best["x"]),
+            "place_url": best.get("place_url"),
+            "match_score": None,
+            "building": True,
+        }
+
+    return None
+
+
+def building_names_in(name: Optional[str]) -> list[str]:
+    """
+    A building name hidden in a place name: the name without its first word,
+    for names of three words or more. "Withmuu AK Plaza Hongdae" -> "AK Plaza Hongdae",
+    "위드뮤 AK플라자 홍대점" -> "AK플라자 홍대점". Only used together with is_building().
+    """
+
+    words = (name or "").split()
+
+    if len(words) < 3:
+        return []
+
+    return [" ".join(words[1:])]
+
+
 def find_verified_place(
     names: list[Optional[str]],
     region: str,
