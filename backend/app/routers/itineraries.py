@@ -1,7 +1,8 @@
 """The itinerary for a booking: stops, comments, approvals and progress during the trip.
 
 The tourist and the guide of a booking can both read and edit it; anyone else gets
-404, the same as a missing itinerary. Changing a stop withdraws both approvals,
+404, the same as a missing itinerary. A self-guided itinerary plans one city of a trip
+without a booking: only its tourist sees it, and it has no payment, approval or guide check. Changing a stop withdraws both approvals,
 because they only covered the plan as it was. Marking progress is not a change
 to the plan, so it keeps them.
 """
@@ -30,7 +31,9 @@ from app.schemas.itineraries import (
     ItineraryRead,
     ItinerarySummary,
     ProgressUpdate,
+    SelfGuidedCreate,
 )
+from app.schemas.booking import TouristBrief
 
 router = APIRouter(prefix="/api/v1/itineraries", tags=["itineraries"])
 
@@ -42,12 +45,46 @@ def side(user: User) -> str:
     return "TOURIST" if user.role == UserRole.TOURIST else "GUIDE"
 
 
-def get_my_itinerary(db: Session, user: User, itinerary_id: int) -> tuple[Itinerary, Booking]:
+def plan_of(db: Session, itinerary: Itinerary) -> tuple[TripSegment, Trip, Tourist]:
+    """The trip city, trip and tourist an itinerary plans, with or without a booking."""
+    if itinerary.booking_id is not None:
+        segment = db.get(TripSegment, db.get(Booking, itinerary.booking_id).segment_id)
+    else:
+        segment = db.get(TripSegment, itinerary.segment_id)
+    trip = db.get(Trip, segment.trip_id)
+    return segment, trip, db.get(Tourist, trip.tourist_id)
+
+
+def get_my_itinerary(db: Session, user: User, itinerary_id: int) -> tuple[Itinerary, Booking | None]:
+    """The itinerary and its booking (None when self-guided). 404 unless the user is part of it."""
     itinerary = db.get(Itinerary, itinerary_id)
     if itinerary is None:
         raise HTTPException(status_code=404, detail="Itinerary not found")
+    if itinerary.booking_id is None:  # self-guided: only its tourist
+        _, _, tourist = plan_of(db, itinerary)
+        if tourist.user_id != user.id:
+            raise HTTPException(status_code=404, detail="Itinerary not found")
+        return itinerary, None
     booking = get_my_booking(db, user, itinerary.booking_id)  # 404 unless the user is its tourist or guide
     return itinerary, booking
+
+
+def plan_dates(db: Session, itinerary: Itinerary, booking: Booking | None):
+    """The days a stop must fall in: the booking's (which can be part of a city), or the city's."""
+    if booking is not None:
+        return booking.start_date, booking.end_date
+    segment, _, _ = plan_of(db, itinerary)
+    return segment.start_date, segment.end_date
+
+
+def tourist_brief(db: Session, tourist: Tourist) -> TouristBrief:
+    user = db.get(User, tourist.user_id)
+    return TouristBrief(
+        id=tourist.id, full_name=user.full_name, photo_url=user.photo_url, nationality=tourist.nationality,
+        preferred_language=tourist.preferred_language, mobility_level=tourist.mobility_level,
+        languages=list(tourist.languages or []), dietary=list(tourist.dietary or []), dietary_notes=tourist.dietary_notes,
+        religious_needs=tourist.religious_needs, special_requests=tourist.special_requests,
+    )
 
 
 def get_item(db: Session, itinerary: Itinerary, item_id: int) -> ItineraryItem:
@@ -57,19 +94,19 @@ def get_item(db: Session, itinerary: Itinerary, item_id: int) -> ItineraryItem:
     return item
 
 
-def check_editable(booking: Booking):
-    if booking.status not in PLANNING:
+def check_editable(booking: Booking | None):
+    if booking is not None and booking.status not in PLANNING:  # a self-guided plan can always change
         raise HTTPException(status_code=409, detail=f"This booking is {booking.status.value}, so its plan can't change")
 
 
-def plan_changed(itinerary: Itinerary, booking: Booking):
+def plan_changed(itinerary: Itinerary, booking: Booking | None):
     """Approvals only cover the plan as it was."""
     itinerary.approved_by_tourist = itinerary.approved_by_guide = False
-    booking.status = BookingStatus.ITINERARY_DRAFT
+    if booking is not None:
+        booking.status = BookingStatus.ITINERARY_DRAFT
 
 
-def read(db: Session, itinerary: Itinerary, booking: Booking, user: User) -> ItineraryRead:
-    b = to_read(db, booking)
+def read(db: Session, itinerary: Itinerary, booking: Booking | None, user: User) -> ItineraryRead:
     items = db.scalars(
         select(ItineraryItem)
         .where(ItineraryItem.itinerary_id == itinerary.id)
@@ -81,9 +118,21 @@ def read(db: Session, itinerary: Itinerary, booking: Booking, user: User) -> Iti
         .where(ItineraryComment.itinerary_id == itinerary.id)
         .order_by(ItineraryComment.created_at, ItineraryComment.id)
     ).all()
+    if booking is not None:
+        b = to_read(db, booking)
+        head = dict(
+            booking_id=booking.id, booking_status=booking.status, paid_at=booking.paid_at, trip_id=b.trip_id, region=b.region,
+            start_date=b.start_date, end_date=b.end_date, group_size=b.group_size, tourist=b.tourist, guide=b.guide,
+        )
+    else:
+        segment, trip, tourist = plan_of(db, itinerary)
+        head = dict(
+            booking_id=None, booking_status=None, self_guided=True, paid_at=None, trip_id=trip.id, region=segment.region,
+            start_date=segment.start_date, end_date=segment.end_date, group_size=segment.group_size,
+            tourist=tourist_brief(db, tourist), guide=None,
+        )
     return ItineraryRead(
-        id=itinerary.id, booking_id=booking.id, booking_status=booking.status, paid_at=booking.paid_at, trip_id=b.trip_id, region=b.region,
-        start_date=b.start_date, end_date=b.end_date, group_size=b.group_size, tourist=b.tourist, guide=b.guide,
+        id=itinerary.id, **head,
         you_are=side(user), accessibility_review=itinerary.needs_accessibility_check,
         approved_by_tourist=itinerary.approved_by_tourist, approved_by_guide=itinerary.approved_by_guide,
         created_at=itinerary.created_at,
@@ -95,7 +144,7 @@ def read(db: Session, itinerary: Itinerary, booking: Booking, user: User) -> Iti
     )
 
 
-def read_and_release(db: Session, itinerary: Itinerary, booking: Booking, user: User) -> ItineraryRead:
+def read_and_release(db: Session, itinerary: Itinerary, booking: Booking | None, user: User) -> ItineraryRead:
     """Like read(), then gives the database connection back straight away.
 
     The AI draft runs in the background after this response, and this request's
@@ -136,7 +185,57 @@ def list_my_itineraries(user: User = Depends(get_current_user), db: Session = De
             start_date=b.start_date, end_date=b.end_date, tourist_name=b.tourist.full_name, guide_name=b.guide.full_name,
             stops=stops, approved_by_tourist=itinerary.approved_by_tourist, approved_by_guide=itinerary.approved_by_guide,
         ))
+    if tourist is not None:  # and the cities the tourist plans on their own
+        user_name = user.full_name
+        solo = (
+            select(Itinerary, TripSegment)
+            .join(TripSegment, TripSegment.id == Itinerary.segment_id)
+            .join(Trip, Trip.id == TripSegment.trip_id)
+            .where(Trip.tourist_id == tourist.id)
+        )
+        for itinerary, segment in db.execute(solo).all():
+            stops = db.query(ItineraryItem).filter(ItineraryItem.itinerary_id == itinerary.id).count()
+            out.append(ItinerarySummary(
+                id=itinerary.id, booking_id=None, self_guided=True, trip_id=segment.trip_id, region=segment.region,
+                start_date=segment.start_date, end_date=segment.end_date, tourist_name=user_name, guide_name="",
+                stops=stops, approved_by_tourist=itinerary.approved_by_tourist, approved_by_guide=itinerary.approved_by_guide,
+            ))
+        out.sort(key=lambda x: x.start_date, reverse=True)
     return out
+
+
+@router.post("/self-guided", response_model=ItineraryRead)
+def open_self_guided(
+    data: SelfGuidedCreate, background: BackgroundTasks,
+    user: User = Depends(get_current_user), db: Session = Depends(get_db),
+):
+    """Plan one city of the tourist's trip without a guide. Created the first time it is opened, then the AI's
+    first draft is added in the background, as for a booking. Refused while the city has a guide booked."""
+    segment = db.get(TripSegment, data.segment_id)
+    trip = db.get(Trip, segment.trip_id) if segment else None
+    tourist = db.get(Tourist, trip.tourist_id) if trip else None
+    if tourist is None or tourist.user_id != user.id:
+        raise HTTPException(status_code=404, detail="Trip city not found")
+    itinerary = db.scalar(select(Itinerary).where(Itinerary.segment_id == segment.id))
+    if itinerary is None:
+        booked = db.scalar(select(Booking.id).where(
+            Booking.segment_id == segment.id,
+            Booking.status.in_((BookingStatus.REQUESTED, *HAS_ITINERARY)),
+        ).limit(1))
+        if booked is not None:
+            raise HTTPException(status_code=409, detail="This city already has a guide booked or asked")
+        itinerary = Itinerary(segment_id=segment.id, needs_accessibility_check=False,
+                              approved_by_tourist=False, approved_by_guide=False)
+        db.add(itinerary)
+        try:
+            db.commit()
+        except IntegrityError:  # opened twice at the same moment
+            db.rollback()
+            itinerary = db.scalar(select(Itinerary).where(Itinerary.segment_id == segment.id))
+        else:
+            db.refresh(itinerary)
+            background.add_task(fill_with_ai_draft, itinerary.id)
+    return read_and_release(db, itinerary, None, user)
 
 
 @router.post("", response_model=ItineraryRead)
@@ -203,7 +302,7 @@ def read_itinerary(itinerary_id: int, user: User = Depends(get_current_user), db
 def add_item(itinerary_id: int, data: ItemIn, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     itinerary, booking = get_my_itinerary(db, user, itinerary_id)
     check_editable(booking)
-    problem = date_problem(data.date, booking.start_date, booking.end_date)
+    problem = date_problem(data.date, *plan_dates(db, itinerary, booking))
     if problem:
         raise HTTPException(status_code=422, detail=problem)
     db.add(ItineraryItem(
@@ -230,7 +329,7 @@ def update_item(
         setattr(item, key, value)
     if "place_name" in changes and not {"latitude", "longitude"} & changes.keys():
         item.latitude = item.longitude = None  # renamed without a new position: the old pin would be wrong
-    problem = date_problem(item.date, booking.start_date, booking.end_date) or time_problem(item.start_time, item.end_time)
+    problem = date_problem(item.date, *plan_dates(db, itinerary, booking)) or time_problem(item.start_time, item.end_time)
     if problem:
         raise HTTPException(status_code=422, detail=problem)
     if changes:
@@ -276,7 +375,7 @@ def confirm_accessibility(
 ):
     """The guide confirms a stop works for how the tourist gets around."""
     itinerary, booking = get_my_itinerary(db, user, itinerary_id)
-    if user.role != UserRole.GUIDE:
+    if user.role != UserRole.GUIDE or booking is None:
         raise HTTPException(status_code=403, detail="Only the guide can confirm accessibility")
     get_item(db, itinerary, item_id).needs_accessibility_check = False
     db.commit()
@@ -300,6 +399,8 @@ def add_comment(
 def approve(itinerary_id: int, user: User = Depends(get_current_user), db: Session = Depends(get_db)):
     """Each side approves the plan as it is. When both have, the booking is confirmed; the tourist pays first."""
     itinerary, booking = get_my_itinerary(db, user, itinerary_id)
+    if booking is None:
+        raise HTTPException(status_code=409, detail="A self-guided plan needs no approval")
     check_editable(booking)
     problem = approval_problem(user.role != UserRole.GUIDE, booking.paid_at is not None)
     if problem:
