@@ -142,19 +142,24 @@ export function Stop({ item, shownActivity, shownName, next, near, accessNeeds, 
     if (text.trim() && (await onComment(text.trim()))) setText("");
   };
 
+  const canDrag = Boolean(onDragStart && editable && !locked);
+  const handle = (className: string) => (
+    <button
+      type="button" className={className} disabled={busy} onPointerDown={onDragStart}
+      aria-label={t("collab.move", { place: item.place_name })} title={t("collab.move", { place: item.place_name })}
+    ><span aria-hidden="true">⠿</span></button>
+  );
+
   return (
     <li className={`p-${item.progress}`}>
       <div className="when">
         <time>{item.start_time}</time>
         {item.duration_min > 0 && <small>{dur(item.duration_min)}</small>}
-        {onDragStart && editable && !locked && (
-          <button
-            type="button" className="draghandle" disabled={busy} onPointerDown={onDragStart}
-            aria-label={t("collab.move", { place: item.place_name })} title={t("collab.move", { place: item.place_name })}
-          ><span aria-hidden="true">⠿</span></button>
-        )}
+        {canDrag && handle("draghandle undertime")}
       </div>
-      <div>
+      <div className={canDrag ? "hasdrag" : undefined}>
+        {/* wide screens: the handle sits beside the place; phones: under the time (CSS shows one of the two) */}
+        {canDrag && handle("draghandle besideplace")}
         {/* Closed, a stop is just its name (and any warning). Opening it shows the description, progress, map links,
             editing and comments. */}
         <button type="button" className="stophead" aria-expanded={open} onClick={() => setOpen(!open)}>

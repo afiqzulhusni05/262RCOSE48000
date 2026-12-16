@@ -1360,3 +1360,20 @@ input.autodate { background: var(--paper); border-style: dashed; color: var(--in
 .bellpanel .notice-del { flex: none; width: 2rem; height: 2rem; margin-top: .35rem; font-size: 1.1rem; line-height: 1; color: var(--muted);
   border: 0; background: none; border-radius: 50%; cursor: pointer; }
 .bellpanel .notice-del:hover, .bellpanel .notice-del:focus-visible { background: var(--paper); color: var(--ink); }
+
+/* Drag handle: beside the place on wide screens, under the time on phones */
+.stops > li > div.hasdrag { padding-right: 3rem; }
+.draghandle.besideplace { position: absolute; top: -.35rem; right: 0; margin: 0; }
+.draghandle.undertime { display: none; }
+@media (max-width: 30rem) {
+  .draghandle.besideplace { display: none; }
+  .draghandle.undertime { display: inline-flex; }
+  .stops > li > div.hasdrag { padding-right: 0; }
+}
+
+/* Phones: the notification list spans the screen under the top bar, instead of hanging off the bell's right edge
+   (the bell sits mid-bar there, so the list ran off the left side) */
+@media (max-width: 640px) {
+  .bellbox { position: static; }
+  .bellpanel { left: .75rem; right: .75rem; top: calc(100% + 6px); width: auto; }
+}
