@@ -23,10 +23,13 @@ const label = (text: string) => {
 };
 
 /** Itinerary map: shows the stops, lets the user add a clicked spot or an AI suggestion to the schedule. */
-export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPlace, focus }: {
+export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPlace, day = null, onAllDays, focus = 0 }: {
   itinerary: Itinerary;
-  /** "Show on map" in the stop list: n changes on each press; day null = every day. */
-  focus?: { n: number; day: number | null };
+  /** The day picked in the stop list: the map zooms to its stops and fades the others' pins. null = every day. */
+  day?: number | null;
+  onAllDays?: () => void;
+  /** Goes up on each "Show on map" press: scroll the map into view and zoom to the (day's) stops. */
+  focus?: number;
   editable: boolean;
   busy: boolean;
   onAdd: (f: StopFields) => Promise<boolean>; // true when the server accepted it
@@ -48,7 +51,7 @@ export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPl
   const [found, setFound] = useState<Partial<Record<Kind, NearbyPlace[]>>>({});
   const [nearState, setNearState] = useState<Partial<Record<Kind, "loading" | "error">>>({});
   const [accessibleOnly, setAccessibleOnly] = useState(true);
-  const [onlyDay, setOnlyDay] = useState<number | null>(null); // other days' pins are faded
+  const onlyDay = day; // other days' pins are faded
   const section = useRef<HTMLElement>(null);
 
   // Map clicks are wired once, so they read the latest handler through a ref.
@@ -102,13 +105,19 @@ export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPl
     map.current.fitBounds(L.latLngBounds(placed.map((i) => [i.lat!, i.lng!])), { padding: [40, 40], maxZoom: 15 });
   };
 
+  // another day picked: zoom to its stops
+  const firstDay = useRef(true);
+  useEffect(() => {
+    if (firstDay.current) { firstDay.current = false; return; } // the first view is fitted when the stops arrive
+    fitStops(day);
+  }, [day]); // eslint-disable-line react-hooks/exhaustive-deps
+
   // "Show on map" pressed in the stop list: bring the map into view and zoom to the stops
   useEffect(() => {
     if (!focus) return;
-    setOnlyDay(focus.day);
     section.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-    fitStops(focus.day);
-  }, [focus?.n]); // eslint-disable-line react-hooks/exhaustive-deps
+    fitStops(day);
+  }, [focus]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const group = layers.current.recs.clearLayers();
@@ -187,7 +196,7 @@ export default function TripMap({ itinerary: it, editable, busy, onAdd, onDragPl
       {onlyDay !== null && (
         <p className="mapfocus">
           <span>{t("map.onlyDay", { day: t("itinerary.day", { n: onlyDay }) })}</span>
-          <button type="button" className="ghost small" onClick={() => { setOnlyDay(null); fitStops(null); }}>{t("map.allDays")}</button>
+          {onAllDays && <button type="button" className="ghost small" onClick={onAllDays}>{t("map.allDays")}</button>}
         </p>
       )}
       <div ref={box} className={"tripmap" + (editable ? "" : " readonly")} aria-label={t("map.title")} />

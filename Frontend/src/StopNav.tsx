@@ -1,18 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { directionsLink, hasCoords, showLink, type Place } from "./mapLinks";
 
-/** Above the stops: what the Kakao Map links do, and what map apps can't do for accessibility. */
-export function NavNote({ hasNeeds }: { hasNeeds: boolean }) {
-  const { t } = useTranslation();
-  return (
-    <section className="navset" aria-label={t("go.title")}>
-      <h2>{t("go.title")}</h2>
-      <p className="muted">{t("go.kakaoIntro")}</p>
-      <p className={"notice" + (hasNeeds ? " check" : "")}>{t("go.accessNote")}</p>
-    </section>
-  );
-}
-
 /** The Kakao Map link under one stop: directions to it from wherever the person is right now (or a search by name). */
 export function StopNav({ place, near }: { place: Place; near: string }) {
   const { t } = useTranslation();

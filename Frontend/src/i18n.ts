@@ -72,7 +72,7 @@ const en = {
     error: "We couldn't create the itinerary. Check that the backend is running, then try again.",
     sample: "AI drafting isn't set up on this server, so this is a sample itinerary built from our place list. Your guide will review it and you can both change it.",
     checkNote: "Guide accessibility check needed: the guide confirms each flagged stop works for how the traveller gets around.",
-    check: "Guide accessibility check needed", day: "Day {{n}}", noStops: "No stops yet.",
+    check: "Guide accessibility check needed", day: "Day {{n}}", allDays: "All days", whichDay: "Which day to show", noStops: "No stops yet.",
   },
   solo: {
     title: "Plan on my own", hint: "No guide: the AI drafts the plan for this city and you change it yourself. Free, nothing to pay or approve.",
@@ -198,7 +198,7 @@ const en = {
     appMissing: "{{app}} didn't open. It may not be installed on this phone.", getApp: "Get {{app}}",
   },
   map: {
-    showAll: "Show all places on the map", short: "Map", showDay: "Show {{day}} on the map", onlyDay: "Showing {{day}}; other days are faded.", allDays: "Show all days", notAll_one: "{{count}} stop isn't on the map", notAll_other: "{{count}} stops aren't on the map",
+    showAll: "Show all places on the map", showDay: "Show {{day}} on the map", onlyDay: "Showing {{day}}; other days are faded.", allDays: "Show all days", notAll_one: "{{count}} stop isn't on the map", notAll_other: "{{count}} stops aren't on the map",
     title: "Map", dayTip: "Day {{n}}",
     hint: "Numbers show the day of each stop. Click anywhere on the map to add that spot to the schedule, or move and zoom the map and ask for suggestions in that area.",
     suggest: "Suggest places in this area", suggesting: "Finding places…",
@@ -676,7 +676,7 @@ const ko: typeof en = {
     error: "일정을 만들지 못했어요. 백엔드가 실행 중인지 확인한 뒤 다시 시도하세요.",
     sample: "이 서버에는 AI 일정 생성이 설정되지 않아, 장소 목록으로 만든 샘플 일정을 보여 드려요. 가이드가 검토하며, 두 분 모두 수정할 수 있어요.",
     checkNote: "가이드 접근성 확인 필요: 표시된 장소가 여행자의 이동 방식에 맞는지 가이드가 확인해요.",
-    check: "가이드 접근성 확인 필요", day: "{{n}}일차", noStops: "아직 일정이 없어요.",
+    check: "가이드 접근성 확인 필요", day: "{{n}}일차", allDays: "전체", whichDay: "볼 날짜", noStops: "아직 일정이 없어요.",
   },
   solo: {
     title: "혼자 계획하기", hint: "가이드 없이 AI가 이 도시의 일정을 작성하고, 직접 수정해요. 무료이며 결제나 승인이 필요 없어요.",
@@ -801,7 +801,7 @@ const ko: typeof en = {
     appMissing: "{{app}}이(가) 열리지 않았어요. 이 휴대폰에 설치되어 있지 않을 수 있어요.", getApp: "{{app}} 설치",
   },
   map: {
-    showAll: "모든 장소를 지도에서 보기", short: "지도", showDay: "{{day}} 지도에서 보기", onlyDay: "{{day}}만 표시 중이에요. 다른 날은 흐리게 보여요.", allDays: "모든 날 보기", notAll_one: "{{count}}곳은 지도에 없어요", notAll_other: "{{count}}곳은 지도에 없어요",
+    showAll: "모든 장소를 지도에서 보기", showDay: "{{day}} 지도에서 보기", onlyDay: "{{day}}만 표시 중이에요. 다른 날은 흐리게 보여요.", allDays: "모든 날 보기", notAll_one: "{{count}}곳은 지도에 없어요", notAll_other: "{{count}}곳은 지도에 없어요",
     title: "지도", dayTip: "{{n}}일차",
     hint: "숫자는 각 장소의 일차를 나타내요. 지도를 클릭해 그 위치를 일정에 추가하거나, 지도를 이동·확대한 뒤 그 지역의 추천을 받아 보세요.",
     suggest: "이 지역의 장소 추천받기", suggesting: "장소를 찾는 중…",
@@ -1268,7 +1268,7 @@ const ms: DeepPartial<typeof en> = {
     loading: "Menyediakan jadual perjalanan… Ini boleh mengambil masa sehingga seminit.",
     error: "Kami tidak dapat menyediakan jadual perjalanan. Cuba lagi sebentar nanti.",
     checkNote: "Semakan kebolehcapaian oleh pemandu diperlukan: pemandu mengesahkan setiap hentian bertanda sesuai dengan cara pelancong bergerak.",
-    check: "Semakan kebolehcapaian oleh pemandu diperlukan", day: "Hari {{n}}", noStops: "Belum ada hentian.",
+    check: "Semakan kebolehcapaian oleh pemandu diperlukan", day: "Hari {{n}}", allDays: "Semua hari", whichDay: "Hari yang ditunjukkan", noStops: "Belum ada hentian.",
   },
   solo: {
     title: "Rancang sendiri", hint: "Tanpa pemandu: AI merangka pelan untuk bandar ini dan anda mengubahnya sendiri. Percuma, tiada bayaran atau kelulusan.",
@@ -1378,7 +1378,7 @@ const ms: DeepPartial<typeof en> = {
     appMissing: "{{app}} tidak dibuka. Mungkin ia tidak dipasang pada telefon ini.", getApp: "Dapatkan {{app}}",
   },
   map: {
-    showAll: "Tunjuk semua tempat pada peta", short: "Peta", showDay: "Tunjuk {{day}} pada peta", onlyDay: "Menunjukkan {{day}}; hari lain dikaburkan.", allDays: "Tunjuk semua hari", notAll_one: "{{count}} hentian tiada pada peta", notAll_other: "{{count}} hentian tiada pada peta",
+    showAll: "Tunjuk semua tempat pada peta", showDay: "Tunjuk {{day}} pada peta", onlyDay: "Menunjukkan {{day}}; hari lain dikaburkan.", allDays: "Tunjuk semua hari", notAll_one: "{{count}} hentian tiada pada peta", notAll_other: "{{count}} hentian tiada pada peta",
     title: "Peta", dayTip: "Hari {{n}}",
     hint: "Nombor menunjukkan hari setiap hentian. Klik di mana-mana pada peta untuk menambah tempat itu ke jadual, atau gerakkan peta dan minta cadangan di kawasan itu.",
     suggest: "Cadangkan tempat di kawasan ini", suggesting: "Mencari tempat…",

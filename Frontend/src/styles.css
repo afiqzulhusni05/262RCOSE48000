@@ -1342,6 +1342,13 @@ input.autodate { background: var(--paper); border-style: dashed; color: var(--in
 /* "Show on map" */
 .mapsection { scroll-margin-top: 5rem; }
 .showmap { display: flex; align-items: center; gap: .8rem; flex-wrap: wrap; margin: 1rem 0 .5rem; }
-.dayhead .daymap { margin-left: auto; margin-right: .5rem; }
 .mapfocus { display: flex; align-items: center; justify-content: space-between; gap: .8rem; flex-wrap: wrap;
   background: var(--tactile); border-radius: 8px; padding: .4rem .7rem; margin: .4rem 0; }
+
+/* Itinerary day tabs: All days, Day 1, Day 2… */
+.daytabs { display: flex; gap: .4rem; overflow-x: auto; padding: .2rem 0 .4rem; margin: 1rem 0 .2rem; scrollbar-width: thin; }
+.daytabs button { flex: none; display: grid; justify-items: center; gap: .05rem; min-width: 4.5rem; padding: .45rem .8rem;
+  border: 1px solid var(--mist); border-radius: 10px; background: #fff; color: var(--ink); font: inherit; cursor: pointer; }
+.daytabs button small { font-size: .72rem; color: var(--muted); }
+.daytabs button[aria-pressed="true"] { background: var(--harbor); border-color: var(--harbor); color: #fff; }
+.daytabs button[aria-pressed="true"] small { color: #f3dfe3; }
