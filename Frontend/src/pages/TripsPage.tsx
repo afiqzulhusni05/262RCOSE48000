@@ -12,6 +12,7 @@ import { dateRange, guideHours, madeAt } from "../dates";
 import { cityPhotoClass, when } from "../home";
 import { cityRows, groupGuideTrips, groupTrips, NEEDS_TOURIST, type CityRow } from "../tripsView";
 import type { Booking, ItinerarySummary } from "../types";
+import CalendarIcon from "../CalendarIcon";
 
 /**
  * "My trips". A tourist sees each trip once, as a card: photo, route, dates, and one row per city saying where it
@@ -81,7 +82,7 @@ function TouristTrips() {
               {past ? t("home.finished") : w.kind === "on" ? t("home.dayOf", { day: w.day, of: w.of }) : t("home.inDays", { count: w.days })}
             </span>
           </div>
-          <p className="muted">📅 {dateRange(i18n.language, x.start_date, x.end_date)} · 🕘 {rows.every((r) => r.stage === "own") ? t("solo.ownDays") : guideHours(x) ? t("time.hours", { hours: guideHours(x) }) : t("time.fullDay")}
+          <p className="muted"><CalendarIcon /> {dateRange(i18n.language, x.start_date, x.end_date)} · 🕘 {rows.every((r) => r.stage === "own") ? t("solo.ownDays") : guideHours(x) ? t("time.hours", { hours: guideHours(x) }) : t("time.fullDay")}
             {madeAt(i18n.language, x.created_at) && <> · <span className="madeat">{t("time.planned", { when: madeAt(i18n.language, x.created_at) })}</span></>}
             {!past && todo > 0 && <> · <strong className="tc-todo">{t("mytrips.todo", { count: todo })}</strong></>}
           </p>
@@ -190,7 +191,7 @@ function GuideTrips() {
               {past ? t("home.finished") : w.kind === "on" ? t("home.dayOf", { day: w.day, of: w.of }) : t("home.inDays", { count: w.days })}
             </span>
           </div>
-          <p className="muted">📅 {dateRange(i18n.language, x.start_date, x.end_date)} · {t("trips.stops", { count: x.stops })}</p>
+          <p className="muted"><CalendarIcon /> {dateRange(i18n.language, x.start_date, x.end_date)} · {t("trips.stops", { count: x.stops })}</p>
           <ul className="cityrows">
             <li className={"cityrow stage-" + stage}>
               <Avatar name={x.owner_name} photo={b?.owner_photo} size="sm" />

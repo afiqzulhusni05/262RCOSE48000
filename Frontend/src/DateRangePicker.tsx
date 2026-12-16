@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useTranslation } from "react-i18next";
 import { dateRange } from "./dates";
 import { addMonth, dayState, monthGrid, pick, type Range } from "./rangePick";
+import CalendarIcon from "./CalendarIcon";
 
 /**
  * One field for a trip's dates. Tapping it opens a calendar: the first tap on a day is the start date, the
@@ -111,7 +112,7 @@ export default function DateRangePicker({ start, end, min, onChange, label }: {
       <span className="rp-label" id="rp-label">{label}</span>
       <button type="button" ref={field} className={"rp-field" + (start ? "" : " empty")} aria-haspopup="dialog" aria-expanded={open}
         aria-labelledby="rp-label rp-value" onClick={() => (open ? setOpen(false) : show())}>
-        <span aria-hidden="true">📅</span>
+        <CalendarIcon />
         <span id="rp-value">
           {start && end ? dateRange(lang, start, end) : start ? `${dateRange(lang, start, start)} – …` : t("range.placeholder")}
         </span>

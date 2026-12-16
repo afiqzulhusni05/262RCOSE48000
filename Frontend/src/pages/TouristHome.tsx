@@ -12,6 +12,7 @@ import { useLoad } from "../useLoad";
 import { segmentCities } from "../multiCity";
 import { dateRange, guideHours, madeAt } from "../dates";
 import { cityPhotoClass, featuredTrip, nextStep, nextTrip, tripStatus, tasks, tripGuide, when, type HomeTrip, type Task } from "../home";
+import CalendarIcon from "../CalendarIcon";
 
 const photoClass = cityPhotoClass;
 const regionOf = (trip: HomeTrip) => segmentCities(trip)[0] ?? "";
@@ -163,7 +164,7 @@ export default function TouristHome() {
           {/* "next" only when it really is the soonest trip; a further-along later trip can be featured instead */}
           <p className="nexttrip-eyebrow">{t(on ? "home.onNowTitle" : nextTrip(planned, today)?.id === trip.id ? "home.nextTrip" : "home.yourTrip")}</p>
           <h2 id="next-title">{route(trip).join(" → ")}</h2>
-          <p className="nexttrip-dates">📅 {dateRange(i18n.language, trip.start_date, trip.end_date)} · 🕘 {cityRows(trip, bookings, itineraries!).every((r) => r.stage === "own") ? t("solo.ownDays") : guideHours(trip) ? t("time.hours", { hours: guideHours(trip) }) : t("time.fullDay")}</p>
+          <p className="nexttrip-dates"><CalendarIcon /> {dateRange(i18n.language, trip.start_date, trip.end_date)} · 🕘 {cityRows(trip, bookings, itineraries!).every((r) => r.stage === "own") ? t("solo.ownDays") : guideHours(trip) ? t("time.hours", { hours: guideHours(trip) }) : t("time.fullDay")}</p>
           <p className="nexttrip-badges">
             <span className="nexttrip-count">
               {on ? t("home.dayOf", { day: w.day, of: w.of })

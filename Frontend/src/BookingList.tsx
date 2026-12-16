@@ -6,6 +6,7 @@ import { ApiError, decideBooking, deleteBooking } from "./api";
 import { useLocalized } from "./names";
 import type { AccountRole, Booking } from "./types";
 import Avatar from "./Avatar";
+import CalendarIcon from "./CalendarIcon";
 
 /**
  * Booking requests with the actions the viewer may take: a tourist cancels, a guide accepts or
@@ -80,7 +81,7 @@ export default function BookingList({ bookings, viewer, onChange }: {
                 <span className={"state " + b.status}>{t(`booking.status.${b.status}`)}</span>
               </div>
               <p className="muted">
-                📅 {dateRange(i18n.language, b.team?.start_date ?? p.start_date, b.team?.end_date ?? p.end_date)}{b.team?.hours && ` · 🕘 ${b.team.hours}`}
+                <CalendarIcon /> {dateRange(i18n.language, b.team?.start_date ?? p.start_date, b.team?.end_date ?? p.end_date)}{b.team?.hours && ` · 🕘 ${b.team.hours}`}
                 {b.score !== null && ` · ${t("booking.match", { pct: Math.round(b.score * 100) })}`}
                 {b.team && ` · ₩${b.team.total_price.toLocaleString()}`}
                 {viewer === "admin" && ` · ${guide}`}

@@ -15,6 +15,7 @@ import GuideCalendar from "../GuideCalendar";
 import CoveragePlanner from "../CoveragePlanner";
 import { GuideCompare, GuideProfile, isPartly, MAX_COMPARE, missedNeeds } from "../GuideDetails";
 import type { Booking, Itinerary } from "../types";
+import CalendarIcon from "../CalendarIcon";
 
 const OPEN: Booking["status"][] = ["pending", "accepted", "completed"]; // a segment with one of these is taken
 
@@ -171,7 +172,7 @@ export default function TeamTripPage() {
       <h1>{trip.segments.map(city).filter((c, i, all) => c !== all[i - 1]).join(" → ")}</h1>
       <div className="head">
         <p className="tripwhen">
-          <span>📅 {dateRange(i18n.language, trip.start_date, trip.end_date)}</span>
+          <span><CalendarIcon /> {dateRange(i18n.language, trip.start_date, trip.end_date)}</span>
           <span>🕘 {trip.segments.every((s) => solo[s.id]) ? t("solo.ownDays") : guideHours(trip) ? t("time.hours", { hours: guideHours(trip) }) : t("time.fullDay")}</span>
           {madeAt(i18n.language, trip.created_at) && <span className="madeat">{t("time.planned", { when: madeAt(i18n.language, trip.created_at) })}</span>}
         </p>
