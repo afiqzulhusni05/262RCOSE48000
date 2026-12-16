@@ -81,7 +81,7 @@ function TouristTrips() {
               {past ? t("home.finished") : w.kind === "on" ? t("home.dayOf", { day: w.day, of: w.of }) : t("home.inDays", { count: w.days })}
             </span>
           </div>
-          <p className="muted">📅 {dateRange(i18n.language, x.start_date, x.end_date)} · 🕘 {guideHours(x) ? t("time.hours", { hours: guideHours(x) }) : t("time.fullDay")}
+          <p className="muted">📅 {dateRange(i18n.language, x.start_date, x.end_date)} · 🕘 {rows.every((r) => r.stage === "own") ? t("solo.ownDays") : guideHours(x) ? t("time.hours", { hours: guideHours(x) }) : t("time.fullDay")}
             {madeAt(i18n.language, x.created_at) && <> · <span className="madeat">{t("time.planned", { when: madeAt(i18n.language, x.created_at) })}</span></>}
             {!past && todo > 0 && <> · <strong className="tc-todo">{t("mytrips.todo", { count: todo })}</strong></>}
           </p>

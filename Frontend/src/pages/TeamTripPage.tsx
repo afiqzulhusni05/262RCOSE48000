@@ -172,13 +172,13 @@ export default function TeamTripPage() {
       <div className="head">
         <p className="tripwhen">
           <span>📅 {dateRange(i18n.language, trip.start_date, trip.end_date)}</span>
-          <span>🕘 {guideHours(trip) ? t("time.hours", { hours: guideHours(trip) }) : t("time.fullDay")}</span>
+          <span>🕘 {trip.segments.every((s) => solo[s.id]) ? t("solo.ownDays") : guideHours(trip) ? t("time.hours", { hours: guideHours(trip) }) : t("time.fullDay")}</span>
           {madeAt(i18n.language, trip.created_at) && <span className="madeat">{t("time.planned", { when: madeAt(i18n.language, trip.created_at) })}</span>}
         </p>
         <div className="headbtns">
         {/* the trip can change until a guide has been asked: then they have seen these details */}
         {trip.segments.every((s) => bookingsFor(s).length === 0) ? (
-          <Link to={`/plan?edit=${trip.id}`} className="btn ghost small">✏️ {t("teamtrip.edit")}</Link>
+          <Link to={`/plan?edit=${trip.id}${trip.segments.every((s) => solo[s.id]) ? "&solo=1" : ""}`} className="btn ghost small">✏️ {t("teamtrip.edit")}</Link>
         ) : (
           <button type="button" className="ghost small" onClick={() => setMsg(t("teamtrip.editBlocked"))}>✏️ {t("teamtrip.edit")}</button>
         )}
@@ -219,7 +219,7 @@ export default function TeamTripPage() {
           {seg.service_type === "MICRO" && seg.start_time && seg.end_time
             ? ` · ${seg.start_time.slice(0, 5)}–${seg.end_time.slice(0, 5)}`
             : ` · ${t("guide.days", { count: stayDays(seg) })}`}
-          {seg.budget ? ` · ${t("teamtrip.budget", { amount: seg.budget.toLocaleString() })}` : ""}
+          {seg.budget && !solo[seg.id] ? ` · ${t("teamtrip.budget", { amount: seg.budget.toLocaleString() })}` : ""}
         </p>
 
         {itinerary ? (

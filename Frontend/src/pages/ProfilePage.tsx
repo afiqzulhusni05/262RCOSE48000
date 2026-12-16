@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent as ReactPointerEvent } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
-import { ApiError, deleteTrip, getPreferences, teamToken } from "../api";
+import { ApiError, deleteTrip, getPreferences, openSelfGuided, teamToken } from "../api";
 import * as team from "../teamApi";
 import { buildSegments, chainLegs, checkLegs, citiesTitle, formFromTrip, MAX_LEGS, moveCity, stayDays, type GuideService } from "../multiCity";
 import { GenderPicker } from "../EmergencyCard";
@@ -44,6 +44,8 @@ export default function ProfilePage() {
   const [adding, setAdding] = useState(false); // the city search box is open
   const [busy, setBusy] = useState(false);
   const [service, setService] = useState<GuideService>({ kind: "FULL_DAY" });
+  // With a guide (matched per city on the trip page), or on my own (the AI plans each city, no guide). ?solo=1 starts on my own.
+  const [withGuide, setWithGuide] = useState(params.get("solo") !== "1");
   const [gender, setGender] = useState<GenderPreference>("any");
   const multi = legs.length > 1;
   // the cities' dates always follow the trip's: see chainLegs (only the departure days in between are picked)
@@ -186,7 +188,11 @@ export default function ProfilePage() {
       const { languages, mobility, interests, dietary, budget_per_day, party_size } = p;
       await team.saveTouristPrefs(tok, { languages, mobility, interests, dietary, budget_per_day, party_size, gender_preference: gender });
       const attributes = interests.filter((i) => GUIDE_INTERESTS.includes(i)).map((i) => i.toUpperCase());
-      const trip = await team.createTrip(tok, buildSegments(stays(), service, party_size, attributes, budget_per_day), citiesTitle(stays(), service));
+      const trip = await team.createTrip(tok, buildSegments(stays(), withGuide ? service : { kind: "FULL_DAY" }, party_size, attributes, budget_per_day),
+        citiesTitle(stays(), withGuide ? service : { kind: "FULL_DAY" }));
+      // on my own: start each city's plan now, so the AI is already writing it when the trip page opens.
+      // If the server can't yet, the trip page still offers "Plan on my own" for each city.
+      if (!withGuide) await Promise.all(trip.segments.map((s) => openSelfGuided(s.id).catch(() => null)));
       if (editId) await deleteTrip(editId).catch(() => {}); // the old version; if it can't go, it simply stays in My trips
       nav(`/t/${trip.id}`, { replace: Boolean(editId) });
     } catch (e) {
@@ -208,6 +214,22 @@ export default function ProfilePage() {
       </ol>
 
       <div className="formcard">
+        {step === 0 && (
+          <fieldset className="guidechoice">
+            <legend>{t("solo.how")}</legend>
+            <div className="optgrid">
+              {[true, false].map((g) => (
+                <label key={String(g)} className={"option" + (withGuide === g ? " picked" : "")}>
+                  <input type="radio" name="with-guide" checked={withGuide === g} onChange={() => setWithGuide(g)} />
+                  <span>
+                    <strong>{t(g ? "solo.withGuide" : "solo.title")}</strong>
+                    <small>{t(g ? "solo.withGuideHint" : "solo.startHint")}</small>
+                  </span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         {step === 0 && (
           <fieldset>
             <legend>{t("trip.title")}</legend>
@@ -272,7 +294,7 @@ export default function ProfilePage() {
               )}
             </div>
 
-            <fieldset>
+            {withGuide && <fieldset>
               <legend className="fieldlabel">{t("hours.label")}</legend>
               <div className="chips" role="radiogroup" aria-label={t("hours.label")}>
                 <label className="chip">
@@ -298,21 +320,23 @@ export default function ProfilePage() {
                   <small className="muted">{t("hours.hint")}</small>
                 </>
               )}
-            </fieldset>
+            </fieldset>}
 
             <div className="row">
               <label>{t("trip.party")}
                 <NumberInput min={1} max={50} value={p.party_size} onChange={(n) => set("party_size", Math.round(n))} />
               </label>
-              <label>{t("trip.budget")}
-                <NumberInput min={10000} step={10000} value={p.budget_per_day} onChange={(n) => set("budget_per_day", n)} />
-              </label>
+              {withGuide && (
+                <label>{t("trip.budget")}
+                  <NumberInput min={10000} step={10000} value={p.budget_per_day} onChange={(n) => set("budget_per_day", n)} />
+                </label>
+              )}
             </div>
           </fieldset>
         )}
         {step === 0 && (
           <MultiSelect
-            label={t("trip.language")} options={LANGS} value={p.languages}
+            label={t(withGuide ? "trip.language" : "solo.languages")} options={LANGS} value={p.languages}
             onChange={(v) => set("languages", v)} optionLabel={(l) => t(`lang.${l}`)}
           />
         )}
@@ -341,7 +365,7 @@ export default function ProfilePage() {
               label={t("needs.dietary")} options={DIETARY} value={p.dietary}
               onChange={(v) => set("dietary", v)} optionLabel={(d) => t(`diet.${d}`)}
             />
-            <GenderPicker value={gender} onChange={(g) => { touched.current = true; setGender(g); }} />
+            {withGuide && <GenderPicker value={gender} onChange={(g) => { touched.current = true; setGender(g); }} />}
           </>
         )}
 
@@ -349,6 +373,7 @@ export default function ProfilePage() {
           <div>
             <h1>{t("review.title")}</h1>
             <dl className="facts">
+              <dt>{t("solo.how")}</dt><dd>{t(withGuide ? "solo.withGuide" : "solo.title")}</dd>
               <dt>{t("multi.cities")}</dt>
               <dd>
                 {multi
@@ -356,15 +381,17 @@ export default function ProfilePage() {
                   : t(`region.${legs[0].region}`)}
               </dd>
               <dt>{t("trip.start")}</dt><dd>{p.start_date} → {p.end_date}</dd>
-              <dt>{t("hours.label")}</dt>
-              <dd>{service.kind === "FULL_DAY" ? t("hours.fullDay") : t("hours.someHours", { start: service.start, end: service.end })}</dd>
+              {withGuide && <>
+                <dt>{t("hours.label")}</dt>
+                <dd>{service.kind === "FULL_DAY" ? t("hours.fullDay") : t("hours.someHours", { start: service.start, end: service.end })}</dd>
+              </>}
               <dt>{t("trip.party")}</dt><dd>{p.party_size}</dd>
-              <dt>{t("trip.budget")}</dt><dd>₩{p.budget_per_day.toLocaleString()}</dd>
-              <dt>{t("trip.language")}</dt><dd>{p.languages.map((l) => t(`lang.${l}`)).join(", ")}</dd>
+              {withGuide && <><dt>{t("trip.budget")}</dt><dd>₩{p.budget_per_day.toLocaleString()}</dd></>}
+              <dt>{t(withGuide ? "trip.language" : "solo.languages")}</dt><dd>{p.languages.map((l) => t(`lang.${l}`)).join(", ")}</dd>
               <dt>{t("needs.mobility")}</dt><dd>{(t(`mobility.${p.mobility}`) as unknown as string[])[0]}</dd>
               <dt>{t("needs.interests")}</dt><dd>{p.interests.map((i) => t(`interest.${i}`)).join(", ") || "–"}</dd>
               <dt>{t("needs.dietary")}</dt><dd>{p.dietary.map((d) => t(`diet.${d}`)).join(", ") || "–"}</dd>
-              <dt>{t("card.genderPref")}</dt><dd>{t(`card.gender.${gender}`)}</dd>
+              {withGuide && <><dt>{t("card.genderPref")}</dt><dd>{t(`card.gender.${gender}`)}</dd></>}
             </dl>
           </div>
         )}
@@ -376,7 +403,7 @@ export default function ProfilePage() {
         {step < 2 ? (
           <button type="button" className="primary" onClick={next}>{t("next")}</button>
         ) : (
-          <button type="button" className="primary" onClick={submit} disabled={busy}>{t(busy ? "auth.waking" : "find")}</button>
+          <button type="button" className="primary" onClick={submit} disabled={busy}>{t(busy ? "auth.waking" : withGuide ? "find" : "solo.make")}</button>
         )}
       </div>
     </div>
