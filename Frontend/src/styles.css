@@ -314,6 +314,7 @@ a.blocklink { display: block; color: inherit; text-decoration: none; border: 2px
 .optgrid .option strong { font-size: .95rem; }
 .optgrid .option small { font-size: .8rem; line-height: 1.35; display: block; }
 .optgrid .option input { width: 1rem; height: 1rem; margin-top: .2rem; }
+@media (max-width: 640px) { .optgrid { grid-template-columns: 1fr; } } /* phones: one option per row */
 
 /* Results: sort and filter bar, plain-language reasons */
 .resultbar { display: flex; flex-wrap: wrap; align-items: end; gap: .75rem 1.25rem; margin-bottom: .5rem; }
