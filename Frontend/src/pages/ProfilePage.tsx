@@ -322,7 +322,8 @@ export default function ProfilePage() {
               )}
             </fieldset>}
 
-            <div className="row">
+            {/* travellers and budget are for matching and pricing a guide; on my own, neither is asked */}
+            {withGuide && <div className="row">
               <label>{t("trip.party")}
                 <NumberInput min={1} max={50} value={p.party_size} onChange={(n) => set("party_size", Math.round(n))} />
               </label>
@@ -331,7 +332,7 @@ export default function ProfilePage() {
                   <NumberInput min={10000} step={10000} value={p.budget_per_day} onChange={(n) => set("budget_per_day", n)} />
                 </label>
               )}
-            </div>
+            </div>}
           </fieldset>
         )}
         {/* guide languages only matter for matching; on my own, the profile's languages are kept as they are */}
@@ -386,7 +387,7 @@ export default function ProfilePage() {
                 <dt>{t("hours.label")}</dt>
                 <dd>{service.kind === "FULL_DAY" ? t("hours.fullDay") : t("hours.someHours", { start: service.start, end: service.end })}</dd>
               </>}
-              <dt>{t("trip.party")}</dt><dd>{p.party_size}</dd>
+              {withGuide && <><dt>{t("trip.party")}</dt><dd>{p.party_size}</dd></>}
               {withGuide && <><dt>{t("trip.budget")}</dt><dd>₩{p.budget_per_day.toLocaleString()}</dd></>}
               {withGuide && <><dt>{t("trip.language")}</dt><dd>{p.languages.map((l) => t(`lang.${l}`)).join(", ")}</dd></>}
               <dt>{t("needs.mobility")}</dt><dd>{(t(`mobility.${p.mobility}`) as unknown as string[])[0]}</dd>
