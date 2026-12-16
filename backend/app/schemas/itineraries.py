@@ -97,6 +97,7 @@ class ItineraryRead(BaseModel):
     booking_id: int | None  # None: self-guided
     booking_status: BookingStatus | None
     self_guided: bool = False
+    segment_id: int | None = None  # the trip city it plans
     paid_at: dt.datetime | None = None  # the tourist must pay before their approval confirms the trip
     trip_id: int
     region: Region
@@ -118,6 +119,7 @@ class ItinerarySummary(BaseModel):
     id: int
     booking_id: int | None  # None: self-guided
     self_guided: bool = False
+    segment_id: int | None = None  # the trip city it plans
     trip_id: int
     region: Region
     start_date: dt.date

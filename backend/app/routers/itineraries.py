@@ -121,13 +121,15 @@ def read(db: Session, itinerary: Itinerary, booking: Booking | None, user: User)
     if booking is not None:
         b = to_read(db, booking)
         head = dict(
-            booking_id=booking.id, booking_status=booking.status, paid_at=booking.paid_at, trip_id=b.trip_id, region=b.region,
+            booking_id=booking.id, booking_status=booking.status, paid_at=booking.paid_at, segment_id=booking.segment_id,
+            trip_id=b.trip_id, region=b.region,
             start_date=b.start_date, end_date=b.end_date, group_size=b.group_size, tourist=b.tourist, guide=b.guide,
         )
     else:
         segment, trip, tourist = plan_of(db, itinerary)
         head = dict(
-            booking_id=None, booking_status=None, self_guided=True, paid_at=None, trip_id=trip.id, region=segment.region,
+            booking_id=None, booking_status=None, self_guided=True, paid_at=None, segment_id=segment.id,
+            trip_id=trip.id, region=segment.region,
             start_date=segment.start_date, end_date=segment.end_date, group_size=segment.group_size,
             tourist=tourist_brief(db, tourist), guide=None,
         )
@@ -181,7 +183,7 @@ def list_my_itineraries(user: User = Depends(get_current_user), db: Session = De
         b = to_read(db, booking)
         stops = db.query(ItineraryItem).filter(ItineraryItem.itinerary_id == itinerary.id).count()
         out.append(ItinerarySummary(
-            id=itinerary.id, booking_id=booking.id, trip_id=b.trip_id, region=b.region,
+            id=itinerary.id, booking_id=booking.id, segment_id=booking.segment_id, trip_id=b.trip_id, region=b.region,
             start_date=b.start_date, end_date=b.end_date, tourist_name=b.tourist.full_name, guide_name=b.guide.full_name,
             stops=stops, approved_by_tourist=itinerary.approved_by_tourist, approved_by_guide=itinerary.approved_by_guide,
         ))
@@ -196,7 +198,8 @@ def list_my_itineraries(user: User = Depends(get_current_user), db: Session = De
         for itinerary, segment in db.execute(solo).all():
             stops = db.query(ItineraryItem).filter(ItineraryItem.itinerary_id == itinerary.id).count()
             out.append(ItinerarySummary(
-                id=itinerary.id, booking_id=None, self_guided=True, trip_id=segment.trip_id, region=segment.region,
+                id=itinerary.id, booking_id=None, self_guided=True, segment_id=segment.id, trip_id=segment.trip_id,
+                region=segment.region,
                 start_date=segment.start_date, end_date=segment.end_date, tourist_name=user_name, guide_name="",
                 stops=stops, approved_by_tourist=itinerary.approved_by_tourist, approved_by_guide=itinerary.approved_by_guide,
             ))
