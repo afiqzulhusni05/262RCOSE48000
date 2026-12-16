@@ -473,7 +473,7 @@ const en = {
   },
   notice: {
     title: "Notifications", titleUnread_one: "Notifications, {{count}} new", titleUnread_other: "Notifications, {{count}} new",
-    markAll: "Mark all as read", empty: "Nothing new. Updates about your bookings and itineraries appear here.",
+    clearAll: "Clear all", deleteShort: "Delete", delete: "Delete notification: {{text}}", markAll: "Mark all as read", empty: "Nothing new. Updates about your bookings and itineraries appear here.",
     view: "View", justNow: "just now", minsAgo_one: "{{count}} min ago", minsAgo_other: "{{count}} min ago", hoursAgo_one: "{{count}} hour ago", hoursAgo_other: "{{count}} hours ago",
     turnOn: "Turn on alerts on this device", turnOnHint: "Shows them as phone or computer notifications while AccessiTour is open.",
     accepted: "{{name}} accepted your {{city}} trip. Pay to confirm it.", declined: "{{name}} declined your {{city}} request. Choose another guide.",
@@ -1066,7 +1066,7 @@ const ko: typeof en = {
   },
   notice: {
     title: "알림", titleUnread_one: "알림, 새 알림 {{count}}개", titleUnread_other: "알림, 새 알림 {{count}}개",
-    markAll: "모두 읽음으로 표시", empty: "새 알림이 없어요. 예약과 일정 소식이 여기에 표시돼요.",
+    clearAll: "모두 지우기", deleteShort: "삭제", delete: "알림 삭제: {{text}}", markAll: "모두 읽음으로 표시", empty: "새 알림이 없어요. 예약과 일정 소식이 여기에 표시돼요.",
     view: "보기", justNow: "방금", minsAgo_one: "{{count}}분 전", minsAgo_other: "{{count}}분 전", hoursAgo_one: "{{count}}시간 전", hoursAgo_other: "{{count}}시간 전",
     turnOn: "이 기기에서 알림 켜기", turnOnHint: "AccessiTour가 열려 있는 동안 휴대폰이나 컴퓨터 알림으로 보여 줘요.",
     accepted: "{{name}}가 {{city}} 여행을 수락했어요. 결제해서 확정하세요.", declined: "{{name}}가 {{city}} 요청을 거절했어요. 다른 가이드를 고르세요.",
@@ -1633,7 +1633,7 @@ const ms: DeepPartial<typeof en> = {
   },
   notice: {
     title: "Pemberitahuan", titleUnread_one: "Pemberitahuan, {{count}} baharu", titleUnread_other: "Pemberitahuan, {{count}} baharu",
-    markAll: "Tandakan semua sudah dibaca", empty: "Tiada yang baharu. Berita tentang tempahan dan jadual anda muncul di sini.",
+    clearAll: "Padam semua", deleteShort: "Padam", delete: "Padam pemberitahuan: {{text}}", markAll: "Tandakan semua sudah dibaca", empty: "Tiada yang baharu. Berita tentang tempahan dan jadual anda muncul di sini.",
     view: "Lihat", justNow: "baru sahaja", minsAgo_one: "{{count}} minit lalu", minsAgo_other: "{{count}} minit lalu", hoursAgo_one: "{{count}} jam lalu", hoursAgo_other: "{{count}} jam lalu",
     turnOn: "Hidupkan makluman pada peranti ini", turnOnHint: "Dipaparkan sebagai pemberitahuan telefon atau komputer semasa AccessiTour dibuka.",
     accepted: "{{name}} menerima perjalanan {{city}} anda. Bayar untuk mengesahkannya.", declined: "{{name}} menolak permintaan {{city}} anda. Pilih pemandu lain.",

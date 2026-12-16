@@ -1352,3 +1352,11 @@ input.autodate { background: var(--paper); border-style: dashed; color: var(--in
 .daytabs button small { font-size: .72rem; color: var(--muted); }
 .daytabs button[aria-pressed="true"] { background: var(--harbor); border-color: var(--harbor); color: #fff; }
 .daytabs button[aria-pressed="true"] small { color: #f3dfe3; }
+
+/* Notifications: delete one, or clear all */
+.bellpanel .bell-actions { display: flex; gap: .8rem; }
+.bellpanel .notice-row { display: flex; align-items: flex-start; gap: .15rem; }
+.bellpanel .notice-row .notice { flex: 1; min-width: 0; }
+.bellpanel .notice-del { flex: none; width: 2rem; height: 2rem; margin-top: .35rem; font-size: 1.1rem; line-height: 1; color: var(--muted);
+  border: 0; background: none; border-radius: 50%; cursor: pointer; }
+.bellpanel .notice-del:hover, .bellpanel .notice-del:focus-visible { background: var(--paper); color: var(--ink); }

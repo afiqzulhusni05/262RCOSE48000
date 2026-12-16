@@ -91,6 +91,8 @@ export default function NotificationBell({ user }: { user: User }) {
     setToast(null);
     nav(n.to);
   };
+  /** Deleting only removes it from this list: the change it was about is already remembered, so it won't come back. */
+  const remove = (n: Notice) => update(saved.items.filter((x) => !(x.id === n.id && x.at === n.at)));
   const when = (iso: string) => {
     const mins = Math.round((Date.now() - Date.parse(iso)) / 60000);
     return mins < 1 ? t("notice.justNow") : mins < 60 ? t("notice.minsAgo", { count: mins })
@@ -111,16 +113,21 @@ export default function NotificationBell({ user }: { user: User }) {
         <div className="bellpanel" role="dialog" aria-label={t("notice.title")}>
           <header>
             <strong>{t("notice.title")}</strong>
-            {unread > 0 && <button type="button" className="textlink" onClick={() => update(saved.items.map((x) => ({ ...x, read: true })))}>{t("notice.markAll")}</button>}
+            <span className="bell-actions">
+              {unread > 0 && <button type="button" className="textlink" onClick={() => update(saved.items.map((x) => ({ ...x, read: true })))}>{t("notice.markAll")}</button>}
+              {saved.items.length > 0 && <button type="button" className="textlink" onClick={() => update([])}>{t("notice.clearAll")}</button>}
+            </span>
           </header>
           {saved.items.length === 0 ? <p className="muted bell-empty">{t("notice.empty")}</p> : (
             <ul>
               {saved.items.map((n) => (
-                <li key={n.id + n.at}>
+                <li key={n.id + n.at} className="notice-row">
                   <button type="button" className={"notice" + (n.read ? "" : " unread")} onClick={() => go(n)}>
                     <span className="notice-icon" aria-hidden="true">{t(`notice.icon.${n.kind}`)}</span>
                     <span className="notice-text">{text(n)}<small>{when(n.at)}</small></span>
                   </button>
+                  <button type="button" className="icon-btn notice-del" onClick={() => remove(n)}
+                    aria-label={t("notice.delete", { text: text(n) })} title={t("notice.deleteShort")}>×</button>
                 </li>
               ))}
             </ul>
