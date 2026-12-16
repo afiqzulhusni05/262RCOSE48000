@@ -20,10 +20,11 @@ tourist = NS(
 )
 
 
-def test_a_self_guided_draft_uses_the_citys_dates_and_the_tourists_own_languages():
+def test_a_self_guided_draft_uses_the_citys_dates_and_no_guide_languages():
     request = draft_request(segment, None, tourist, None)
     assert (request["start_date"], request["end_date"]) == ("2026-12-20", "2026-12-22")
-    assert request["service_type"] == "FULL_DAY" and request["guide_languages"] == ["en", "ms"]
+    assert request["service_type"] == "FULL_DAY" and request["guide_languages"] == []
+    assert request["preferred_language"] == "en"  # the plan is still written in the tourist's language
     assert request["mobility_level"] == "WHEELCHAIR"
 
 

@@ -90,7 +90,7 @@ def hhmm(value: dt.time | None) -> str | None:
 def draft_request(segment, booking, tourist, guide) -> dict:
     """Everything the AI needs, as plain values. With a booking, its dates, service and times (a booking can
     cover part of a city) and the guide's languages; self-guided (booking and guide None), the city's dates,
-    service and times and the tourist's own languages."""
+    service and times and no guide languages (there is no guide; the plan's language is preferred_language)."""
     span = booking if booking is not None else segment
     return dict(
         region=segment.region.value,
@@ -108,7 +108,7 @@ def draft_request(segment, booking, tourist, guide) -> dict:
         dietary=list(tourist.dietary),
         dietary_notes=tourist.dietary_notes,
         special_requests=extra_requests(tourist),
-        guide_languages=list(guide.languages) if guide is not None else list(tourist.languages or []),
+        guide_languages=list(guide.languages) if guide is not None else [],
     )
 
 
