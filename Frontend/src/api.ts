@@ -338,13 +338,15 @@ export const getNearbyHospitals = (lat: number, lng: number) => team.nearbyHospi
 
 // ---------- Quick help
 
-export type { TeamPrayerPlace as PrayerPlace, TeamTranslation as Translation, TeamItem as NextStop } from "./teamApi";
+export type { TeamPrayerPlace as PrayerPlace, TeamTranslation as Translation } from "./teamApi";
+/** A stop still to visit, with its Korean name when the server could give one (for Korean readers and taxi drivers). */
+export type NextStop = team.TeamItem & { name_ko?: string };
 export const getPrayerPlaces = (lat: number, lng: number) => authed((tok) => team.nearbyPrayerPlaces(tok, lat, lng));
 export const translateToKorean = (text: string, language: "en" | "ms" | "ko") =>
   authed((tok) => team.translateToKorean(tok, text, language));
 
 /** The next stops still to visit (today on, in Korea), from the tourist's earliest trip that hasn't ended. */
-export const nextStops = () => authed(async (tok): Promise<team.TeamItem[]> => {
+export const nextStops = () => authed(async (tok): Promise<NextStop[]> => {
   const today = new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Seoul" }); // YYYY-MM-DD
   const trips = (await team.listItineraries(tok).catch((e) => noneIfMissing(e, [] as team.TeamItinerarySummary[])))
     .filter((x) => x.end_date >= today)
@@ -354,7 +356,11 @@ export const nextStops = () => authed(async (tok): Promise<team.TeamItem[]> => {
     const left = it.items
       .filter((i) => i.date >= today && i.progress !== "VISITED" && i.progress !== "SKIPPED")
       .sort((a, b) => (a.date + a.start_time).localeCompare(b.date + b.start_time));
-    if (left.length) return left.slice(0, 5);
+    if (left.length) {
+      // Korean names, from the same translation the itinerary uses; without them, the saved names show
+      const ko = await team.translateItinerary(tok, it.id, "ko").then((r) => r.names ?? {}).catch(() => ({} as Record<string, string>));
+      return left.slice(0, 5).map((i) => ({ ...i, name_ko: ko[String(i.id)] || undefined }));
+    }
   }
   return [];
 });

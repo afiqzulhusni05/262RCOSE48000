@@ -76,7 +76,7 @@ export default function QuickHelpPage() {
   const [status, setStatus] = useState<Status>("idle");
   const [places, setPlaces] = useState<Place[]>([]);
   const [stops, setStops] = useState<NextStop[]>([]);
-  const [large, setLarge] = useState<{ ko: string; extra?: string } | null>(null);
+  const [large, setLarge] = useState<{ ko: string; extra?: string; sub?: string } | null>(null);
   const run = useRef(0); // the latest button tapped; answers for an earlier one are dropped
 
   /** Finds the phone's location, then the places one button asks for. */
@@ -182,10 +182,11 @@ export default function QuickHelpPage() {
                   {stops.map((s) => (
                     <li key={s.id}>
                       <div>
-                        <strong>{s.place_name}</strong>
+                        <strong lang={lang === "ko" && s.name_ko ? "ko" : undefined}>{lang === "ko" ? s.name_ko ?? s.place_name : s.place_name}</strong>
+                        {lang !== "ko" && s.name_ko && <small lang="ko">{s.name_ko}</small>}
                         <small>{s.date} · {s.start_time.slice(0, 5)}</small>
                         <div className="rowbtns">
-                          <button type="button" className="small primary" onClick={() => setLarge({ ko: TAXI_PHRASE, extra: s.place_name })}>{t("quick.showDriver")}</button>
+                          <button type="button" className="small primary" onClick={() => setLarge({ ko: TAXI_PHRASE, extra: s.name_ko ?? s.place_name, sub: s.name_ko && s.name_ko !== s.place_name ? s.place_name : undefined })}>{t("quick.showDriver")}</button>
                           {s.latitude != null && s.longitude != null && (
                             <a className="btn small" target="_blank" rel="noreferrer"
                               href={`https://map.kakao.com/link/map/${encodeURIComponent(s.place_name.replace(/[,/]/g, " "))},${s.latitude},${s.longitude}`}>
@@ -217,7 +218,8 @@ export default function QuickHelpPage() {
       {large && (
         <div className="phrase-full" role="dialog" aria-modal="true" aria-label={t("quick.showKorean")} onClick={() => setLarge(null)}>
           <p lang="ko">{large.ko}</p>
-          {large.extra && <p className="phrase-extra">{large.extra}</p>}
+          {large.extra && <p className="phrase-extra" lang="ko">{large.extra}</p>}
+          {large.sub && <p className="phrase-sub">{large.sub}</p>}
           <div className="rowbtns">
             <button type="button" className="primary" onClick={(e) => { e.stopPropagation(); speak(large.ko); }}>🔊 {t("quick.readAloud")}</button>
             <button type="button" onClick={() => setLarge(null)}>{t("quick.close")}</button>
